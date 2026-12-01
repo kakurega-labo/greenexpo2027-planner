@@ -38,7 +38,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-html{scroll-padding-top:130px}
+html{scroll-padding-top:80px}
 body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
 .en,.num{font-family:Montserrat,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-weight:900;line-height:1.25;margin:0}
@@ -250,13 +250,14 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .mfoot>:only-child{margin-inline:auto}
 .mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);padding:16px 0 20px;margin-top:12px}
 .steps{display:flex;gap:6px;margin:8px 0 14px}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--blueF)}
-.ttc{background:var(--bg);border-radius:20px;padding:14px 16px;margin-top:10px}.ttc>b{font-size:17px}.ttc>.muted{display:block;margin-bottom:6px}.ttr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.ttr .en{font-weight:700;white-space:nowrap}.ttr small{display:block;color:var(--mut);font-size:12px;line-height:1.2;white-space:nowrap}.ttr>span:first-child{font-weight:700;line-height:1.3}.qty{display:inline-flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding:3px}.qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--pale);color:var(--blue);font:800 20px Montserrat;cursor:pointer;display:grid;place-items:center}.qty button:disabled{opacity:.35;cursor:default}.qty output{min-width:2.2em;text-align:center;font:800 17px Montserrat}.ttr.on .qty output{color:var(--pink)}.sum{width:100%;border-collapse:collapse;margin:6px 0 4px}.sum td{padding:8px 4px;border-bottom:1px solid var(--line)}.sum td.r{text-align:right;white-space:nowrap;font-family:Montserrat;font-weight:700}.sum tfoot td{border:0;font-weight:900;font-size:17px}#w-tot{margin-right:auto}.tot{line-height:1.25}.tot b{display:block;font:800 20px Montserrat;color:var(--blue)}.tot span{font-size:12px;color:var(--mut)}.grp{font-weight:900;color:var(--blue);margin:16px 0 0}.idrow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;margin-top:8px}
+.ttc{background:var(--bg);border-radius:20px;padding:14px 16px;margin-top:10px}.ttc>b{font-size:17px}.ttc>.muted{display:block;margin-bottom:6px}.ttr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.ttr .en{font-weight:700;white-space:nowrap}.ttr small{display:block;color:var(--mut);font-size:12px;line-height:1.2;white-space:nowrap}.ttr>span:first-child{font-weight:700;line-height:1.3}.qty{display:inline-flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding:3px}.qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--pale);color:var(--blue);font:800 20px Montserrat;cursor:pointer;display:grid;place-items:center}.qty button:disabled{opacity:.35;cursor:default}.qty output{min-width:2.2em;text-align:center;font:800 17px Montserrat}.ttr.on .qty output{color:var(--pink)}.sum{width:100%;border-collapse:collapse;margin:6px 0 4px}.sum td{padding:8px 4px;border-bottom:1px solid var(--line)}.sum td.r{text-align:right;white-space:nowrap;font-family:Montserrat;font-weight:700}.sum tfoot td{border:0;font-weight:900;font-size:17px}#w-tot{margin-right:auto}.tot{line-height:1.25}.tot b{display:block;font:800 20px Montserrat;color:var(--blue)}.tot span{font-size:12px;color:var(--mut)}.seclinks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.grp{font-weight:900;color:var(--blue);margin:16px 0 0}.idrow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;margin-top:8px}
 .pt{display:grid;grid-template-columns:minmax(7em,1fr) repeat(3,minmax(0,66px));gap:6px;align-items:center;font-size:14px}
 .pt input{padding:8px 4px;text-align:center}
 .pt .h{color:var(--mut);font-size:12px;text-align:center;line-height:1.3}
 .stp{background:var(--bg);border-radius:20px;padding:14px;margin-top:10px}
 .stp p{margin:0 0 10px;font-weight:900}.stp p:has(>.num){display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}.stp p .num{margin-top:1px;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pinkF);color:#fff;font-size:14px;margin-right:6px}
-#toast{white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a2a5e;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:12px;z-index:60;font-size:15px;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;line-height:1.5;background:#0a2a5e;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:12px;z-index:60;font-size:15px;max-width:calc(100% - 32px)}
 #toast.on{display:flex}#toast button{background:none;border:0;color:#9fd0ff;font:700 15px "Noto Sans JP";cursor:pointer;min-height:36px}
 .shdot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;margin-left:2px}
 .code{font:800 clamp(26px,8vw,34px)/1.2 Montserrat;letter-spacing:.06em;color:var(--blue);text-align:center;background:var(--pale);border-radius:20px;padding:14px 8px;margin:8px 0 10px;user-select:all}
@@ -283,6 +284,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .calrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .calrow:first-of-type{border-top:0}
 footer{background:var(--band);color:#fff;padding:28px 0 36px;font-size:13px}
+footer .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}footer .flinks a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 footer p{margin:0 0 8px;opacity:.9}
 footer details summary{cursor:pointer;font-weight:700;min-height:36px}
 footer .pill{border-color:#fff;background:transparent;color:#fff;min-height:38px;font-size:14px}
@@ -367,7 +369,7 @@ footer textarea{margin-top:8px}
  <a href="#home"><svg class="i"><use href="#i-home"/></svg>ホーム<span class="n" id="nb"></span></a>
  <a href="#tickets"><svg class="i"><use href="#i-ticket"/></svg>チケット</a>
  <a href="#visits"><svg class="i"><use href="#i-cal"/></svg>来場日時</a>
- <a href="#bus"><svg class="i"><use href="#i-bus"/></svg>バス</a>
+ <a href="#bus"><svg class="i"><use href="#i-bus"/></svg>交通</a>
  <a href="#guide"><svg class="i"><use href="#i-book"/></svg>使い方</a>
 </div></nav>
 
@@ -437,11 +439,16 @@ footer textarea{margin-top:8px}
  </section>
 
  <section id="v-bus" hidden>
-  <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>4駅シャトルバス</h2><p>瀬谷・三ツ境・南町田グランベリーパーク・十日市場の各駅と会場を結ぶ事前予約制のバス。大人200円・小児100円。</p></div></div>
+  <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>交通の予約</h2><p>シャトルバスと駐車場は、どちらも事前の日時予約が必要です。来場日の編集で交通手段を選ぶと、ここに並びます。</p></div></div>
   <div class="wrap sec">
-   <div class="cols"><div class="card"><div class="fig" id="map"><svg></svg></div><p class="muted" style="margin:6px 0 0">会場の最寄りの4駅から、シャトルバスが出ています（位置関係は概略です）。</p></div><div class="jl" id="blist"></div></div>
-   <p class="muted" style="margin-top:16px">運賃：大人200円・小児100円（1歳以上12歳未満）、障がい者割引 大人100円・小児50円。1歳未満は無料、1歳以上6歳未満は旅客1名につき2名まで無料。</p>
+   <div class="seclinks"><button type="button" class="pill pl" data-jump="tr-bus"><svg class="i"><use href="#i-bus"/></svg>4駅シャトルバス</button><button type="button" class="pill pl" data-jump="tr-park"><svg class="i"><use href="#i-car"/></svg>駐車場</button></div>
+   <h2 class="shead bl" id="tr-bus">4駅シャトルバス</h2>
+   <div class="cols"><div class="card"><div class="fig" id="map"><svg></svg></div><p class="muted" style="margin:6px 0 0">会場の最寄りの4駅（瀬谷・三ツ境・南町田グランベリーパーク・十日市場）から出ています。位置関係は概略です。</p></div><div class="jl" id="blist"></div></div>
+   <p class="muted" style="margin-top:16px">運賃：大人200円・小児100円（1歳以上12歳未満）、障がい者割引 大人100円・小児50円。1歳未満は無料、1歳以上6歳未満は旅客1名につき2名まで無料。同じ日の予約は往路・復路それぞれ1件まで。</p>
    <div style="max-width:460px;margin:20px auto 0"><a class="cta blue" href="https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home" target="_blank" rel="noopener">シャトルバス予約サイトへ<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></span></a></div>
+   <h2 class="shead bl" id="tr-park" style="margin-top:48px">駐車場</h2>
+   <div class="cols"><div class="card"><div class="scroll"><table class="ptable"><thead><tr><th>駐車場</th><th class="r">平日</th><th class="r">土休日</th></tr></thead><tbody id="pktb"></tbody></table></div><p class="muted" style="margin:8px 0 0">同じ日の予約は1件まで。空きがあれば当日予約もできます。障がい者等の料金は、特別割引券の対象者や車いす利用者が乗る車が対象です。</p></div><div class="jl" id="plist"></div></div>
+   <div style="max-width:460px;margin:20px auto 0"><a class="cta blue" href="https://parking-reserve.expo2027yokohama.or.jp/" target="_blank" rel="noopener">駐車場予約サイトへ<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></span></a></div>
   </div>
  </section>
  <section id="v-today" hidden>
@@ -472,7 +479,7 @@ footer textarea{margin-top:8px}
    <div class="cols" style="margin-top:32px">
     <div class="card"><h3 style="color:var(--blue);font-size:20px;margin-bottom:8px">データの保存と共有</h3>
      <p style="margin:0 0 8px">入力した内容は自動で保存されるので、保存ボタンはありません。</p>
-     <ul class="rules"><li>ふだんは、このスマホ（ブラウザ）の中に保存されます。</li><li>画面右上の「共有」で合言葉を作ると、計画を<b>このスマホの中で暗号化してから</b>サーバーに保存します。合言葉を知っている家族・友だちと一緒に見て編集でき、スマホを替えても合言葉を入れれば元に戻せます。合言葉がなければ、サーバーの管理者でも中身は読めません。</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。思い出は「記録を画像にする」で残しておけます。</li></ul>
+     <ul class="rules"><li>ふだんは、このスマホ（ブラウザ）の中に保存されます。</li><li>画面右上の「共有」で合言葉を作ると、計画を<b>このスマホの中で暗号化してから</b>サーバーに保存します。合言葉を知っている家族・友だちと一緒に見て編集でき、スマホを替えても合言葉を入れれば元に戻せます。合言葉がなければ、サーバーの管理者でも中身は読めません。</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。120日間だれも開かなかった共有データも削除されます（各端末の記録は残ります）。思い出は「記録を画像にする」で残しておけます。</li></ul>
      <div class="row" style="margin-top:12px"><button class="pill" data-share><svg class="i"><use href="#i-users"/></svg>共有の設定</button><button class="pill pl" data-record><svg class="i"><use href="#i-image"/></svg>記録を画像にする</button></div>
 
     </div>
@@ -484,7 +491,7 @@ footer textarea{margin-top:8px}
  </section>
 </main>
 
-<footer><div class="wrap"><p>このツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、このツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
+<footer><div class="wrap"><nav class="flinks"><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a></nav><p>このツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、このツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
 
 <div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="vsb" aria-hidden="true"></div>
@@ -543,7 +550,9 @@ const yen=n=>n==null||n===''?'—':'¥'+Number(n).toLocaleString('ja-JP');
 const leg=()=>({st:0,time:'',status:'plan',no:''});
 const shown=new Set();const maskId=t=>t.length>4?'•'.repeat(Math.max(0,t.length-4))+t.slice(-4):t;
 const tidBtn=(oid,t)=>`<button type="button" class="tidb" data-reveal="${oid}" aria-label="チケットIDを${shown.has(oid)?'隠す':'表示'}">${esc(shown.has(oid)?t:maskId(t))}${ic(shown.has(oid)?'eyeoff':'eye','width:16px;height:16px')}</button>`;
-const idOk=s=>/^\d{10}$/.test(String(s).replace(/[\s-]/g,''));
+const idOk=s=>/^[0-9A-Za-z]{10}$/.test(String(s));
+const cleanId=v=>String(v).normalize('NFKC').replace(/[^0-9A-Za-z]/g,'').slice(0,10);
+document.addEventListener('input',e=>{const el=e.target;if(el.matches&&el.matches('.tidin')){const c=cleanId(el.value);if(c!==el.value)el.value=c}},true);
 
 const SAMPLE=()=>({sample:true,tickets:[
  {id:'t1',holder:'自分',cat:0,type:'season',price:28000,tid:'0000000001',src:0,linked:true},
@@ -665,9 +674,14 @@ function drawMap(){const W=mapEl.clientWidth,H=mapEl.clientHeight;if(!W)return;c
  mapEl.innerHTML=h}
 const mro=new ResizeObserver(drawMap);mro.observe(mapEl);
 
-function renderBus(){const L=sorted().filter(v=>v.mode==='bus');
+function renderPark(){$('#pktb').innerHTML=PK.map(x=>`<tr><td class="g">${x.n.replace('（','<br><small class="ps">').replace('）','</small>')}</td><td class="r">${x.p[0]==null?'—':x.p[0].toLocaleString('ja-JP')}</td><td class="r">${x.p[1].toLocaleString('ja-JP')}</td></tr>`).join('');
+ const L=sorted().filter(v=>v.mode==='car');
+ $('#plist').innerHTML=L.length?L.map(v=>{const ok=v.park.status==='booked',fee=parkFee(v);return `<div class="card"><div class="row"><span style="font-size:22px;font-weight:900;color:var(--blue)" class="en">${md(v.date)}</span><span class="${wcls(v.date)}" style="font-weight:900">${wd(v.date)}</span><span class="muted">${holiday(v.date)?'土休日':'平日'}</span><b class="en" style="margin-left:auto">${fee==null?'利用不可':yen(fee)}</b></div>
+ <div class="leg" style="margin-top:10px"><h4>${ic('car','width:16px;height:16px')}${esc(pk(v).n)}<span class="bd ${ok?'b-ok':'b-ng'}" style="margin-left:auto">${ok?'予約済み':'未予約'}</span></h4><div class="muted">${v.park.no?'予約番号 '+esc(v.park.no):'予約番号なし'}</div>
+ <div class="row" style="margin-top:8px">${ok?'':`<button class="cta sm" data-runp="${v.id}">予約する${AR()}</button>`}<button class="pill" data-ev="${v.id}" style="min-height:40px">${ic('edit')}編集</button></div></div></div>`}).join(''):'<div class="card empty">車で行く来場日はありません。来場日の編集で交通手段を「車（駐車場）」にすると、ここに表示されます。</div>'}
+function renderBus(){renderPark();const L=sorted().filter(v=>v.mode==='bus');
  $('#blist').innerHTML=L.length?L.map(v=>{const f=fare(v);return `<div class="card"><div class="row"><span style="font-size:22px;font-weight:900;color:var(--blue)" class="en">${md(v.date)}</span><span class="${wcls(v.date)}" style="font-weight:900">${wd(v.date)}</span><span class="muted">${f.pax}名（大人${f.a+f.da}・小児${f.c+f.dc}${f.kids?`・3歳以下${f.kids}名は無料`:''}）</span><b class="en" style="margin-left:auto">往復 ${yen(f.yen*2)}</b></div>
- <div class="legs">${['out','back'].map(d=>{const l=v[d],ok=l.status==='booked';return `<div class="leg"><h4>${ic('bus','width:16px;height:16px')}${d==='out'?'往路':'復路'}<span class="bd ${ok?'b-ok':'b-ng'}" style="margin-left:auto">${ok?'予約済み':'未予約'}</span></h4><div style="font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STC[l.st]};margin-right:6px"></span>${d==='out'?esc(ST[l.st])+' → 会場':'会場 → '+esc(ST[l.st])}</div><div class="muted en">${l.time?esc(l.time)+' 発':'時刻未定'}${l.no?' ・ 予約番号 '+esc(l.no):''}</div><div class="row" style="margin-top:8px">${ok?'':`<button class="cta sm" data-runb="${v.id}|${d}">予約する${AR()}</button>`}<button class="pill" data-eb="${v.id}|${d}" style="min-height:40px">${ic('edit')}編集</button></div></div>`}).join('')}</div></div>`}).join(''):'<div class="card empty">シャトルバスを使う来場日はありません。来場日の編集で「シャトルバスを使う」をオンにすると、ここに表示されます。</div>';drawMap()}
+ <div class="legs">${['out','back'].map(d=>{const l=v[d],ok=l.status==='booked';return `<div class="leg"><h4>${ic('bus','width:16px;height:16px')}${d==='out'?'往路':'復路'}<span class="bd ${ok?'b-ok':'b-ng'}" style="margin-left:auto">${ok?'予約済み':'未予約'}</span></h4><div style="font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STC[l.st]};margin-right:6px"></span>${d==='out'?esc(ST[l.st])+' → 会場':'会場 → '+esc(ST[l.st])}</div><div class="muted en">${l.time?esc(l.time)+' 発':'時刻未定'}${l.no?' ・ 予約番号 '+esc(l.no):''}</div><div class="row" style="margin-top:8px">${ok?'':`<button class="cta sm" data-runb="${v.id}|${d}">予約する${AR()}</button>`}<button class="pill" data-eb="${v.id}|${d}" style="min-height:40px">${ic('edit')}編集</button></div></div>`}).join('')}</div></div>`}).join(''):'<div class="card empty">シャトルバスを使う来場日はありません。来場日の編集で交通手段を「シャトルバス」にすると、ここに表示されます。</div>';drawMap()}
 
 function renderGuide(){const real=S;S=SAMPLE();try{$('#g-journey').innerHTML=journeyHTML(S.visits[0],false);renderTickets();$('#g-ticket').innerHTML=$('#stubs').firstElementChild.outerHTML}finally{S=real;renderTickets()}}
 function render(){renderHome();renderTickets();renderCal();renderBus();renderGuide();renderCost();renderToday();renderNotice();const hv=S.visits.some(v=>v.date);document.querySelectorAll('[data-record]').forEach(b=>{b.disabled=!hv;b.title=hv?'':'来場日を追加すると使えます'})}
@@ -693,10 +707,10 @@ function editTicket(id){const t=id?tk(id):{holder:'',cat:0,type:today<=PRE_END?'
  <label class="f">券種</label><div class="seg">${Object.entries(TT).map(([k,T])=>`<label><input type="radio" name="ty" value="${k}" ${t.type===k?'checked':''}><span>${T.n}</span></label>`).join('')}</div><p class="muted" id="f-d" style="margin:6px 0 0"></p>
  <label class="f">区分</label><div class="seg">${CATS.map((c,i)=>`<label><input type="radio" name="cat" value="${i}" ${t.cat===i?'checked':''}><span>${c}<small style="font-size:12px;opacity:.75;margin-left:4px">${CATN[i]}</small></span></label>`).join('')}</div>
  <p style="margin:10px 0 0;font-weight:700">価格 <span class="en" id="f-p" style="color:var(--blue);font-size:20px"></span></p><label class="f" for="f-s">購入先</label><select id="f-s">${opt(SRC,t.src)}</select>
- <label class="f" for="f-id">チケットID（10桁）</label><input id="f-id" value="${esc(t.tid)}" inputmode="numeric" placeholder="購入完了メール・書面に記載" autocomplete="off"><p class="muted" id="f-iw" style="margin:4px 0 0"></p>
+ <label class="f" for="f-id">チケットID（英数字10桁）</label><input id="f-id" class="tidin" autocapitalize="off" spellcheck="false" value="${esc(t.tid)}" placeholder="購入完了メール・書面に記載" autocomplete="off"><p class="muted" id="f-iw" style="margin:4px 0 0"></p>
  <label class="cb"><input type="checkbox" id="f-l" ${t.linked?'checked':''}>公式サイトのマイチケットに登録済み</label>`,`<button class="pill" data-close>キャンセル</button>${BTN('f-ok','保存')}`);
  const ty=()=>sh.querySelector('[name=ty]:checked').value,ca=()=>+sh.querySelector('[name=cat]:checked').value;
- const sync=()=>{const T=TT[ty()];$('#f-d').textContent=`${T.sale}販売・${T.d}`;const v=$('#f-id').value.trim();$('#f-iw').textContent=v&&!idOk(v)?'チケットIDは10桁の数字です。もう一度確認してください':''};
+ const sync=()=>{const T=TT[ty()];$('#f-d').textContent=`${T.sale}販売・${T.d}`;const v=$('#f-id').value.trim();$('#f-iw').textContent=v&&!idOk(v)?'チケットIDは英数字10桁です。もう一度確認してください':''};
  const auto=()=>{$('#f-p').textContent=yen(TT[ty()].p[ca()]);sync()};
  sh.querySelectorAll('[name=ty],[name=cat]').forEach(r=>r.onchange=auto);$('#f-id').oninput=sync;auto();
  const fv=()=>{$('#f-ok').disabled=!$('#f-h').value.trim()};$('#f-h').addEventListener('input',fv);fv();
@@ -746,7 +760,7 @@ function bindDate(p,cb){const ms=$(`#${p}-m`),ds=$(`#${p}-d`);
  ms.onchange=fill;ds.onchange=()=>cb&&cb();fill()}
 const getDate=p=>{const m=+$(`#${p}-m`)?.value,d=+$(`#${p}-d`)?.value;return m&&d?`2027-${pad(m)}-${pad(d)}`:''};
 function parseMail(t){t=String(t).replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));const out=[],seen=new Set(),pre=today<=PRE_END;
- for(const m of t.matchAll(/(?<![\d-])(\d{10})(?![\d-])/g)){const id=m[1];if(seen.has(id))continue;seen.add(id);
+ for(const m of t.matchAll(/(?<![0-9A-Za-z-])(?=[A-Za-z]*\d)([0-9A-Za-z]{10})(?![0-9A-Za-z-])/g)){const id=m[1];if(seen.has(id))continue;seen.add(id);
   const before=t.slice(Math.max(0,m.index-160),m.index);let type=null,tp=-1;
   for(const [re,k] of [[/通期/g,'season'],[/夏パス/g,'summer'],[/夜間/g,'night'],[/特別割引/g,'special'],[/早割/g,'day'],[/[1１一]日券/g,pre?'day':'dayreg']])for(const x of before.matchAll(re))if(x.index>tp||(x.index>=tp-4&&k==='day'&&type==='dayreg')){tp=x.index;type=k}
   let cat=0,best=-1;['大人','中人','小人'].forEach((c,i)=>{const p=before.lastIndexOf(c);if(p>best){best=p;cat=i}});
@@ -758,7 +772,7 @@ const BUYSRC=[
  {k:2,n:'旅行会社・その他',d:'JTB・HISなど。届いたチケットIDを公式サイトで追加登録してから、来場日時を予約します',ic:'globe',c:'p-pink'}];
 function buy(){let step=0,src=0,rows=[],withDate=false,dt='',slot='09:30';const pre=today<=PRE_END;
  const def=()=>({type:pre?'day':'dayreg',cat:0,tid:'',holder:''});
- const rowHTML=(r,i)=>`<div class="brow" data-i="${i}"><div class="f2"><select aria-label="${i+1}枚目の券種" data-f="type">${Object.entries(TT).map(([k,T])=>`<option value="${k}" ${r.type===k?'selected':''}>${T.n}</option>`).join('')}</select><select aria-label="${i+1}枚目の区分" data-f="cat">${CATS.map((c,j)=>`<option value="${j}" ${r.cat===j?'selected':''}>${c}</option>`).join('')}</select></div><div class="f2" style="margin-top:6px"><input data-f="holder" value="${esc(r.holder)}" placeholder="名義（同行者${i+1}）" aria-label="${i+1}枚目の名義">${src===1?`<span class="muted" style="align-self:center">${yen(TT[r.type].p[r.cat])}</span>`:`<input data-f="tid" value="${esc(r.tid)}" inputmode="numeric" placeholder="チケットID（10桁）" aria-label="${i+1}枚目のチケットID" autocomplete="off">`}</div><button type="button" class="pill gh ic bx" data-rm="${i}" aria-label="${i+1}枚目を削除">${ic('x')}</button></div>`;
+ const rowHTML=(r,i)=>`<div class="brow" data-i="${i}"><div class="f2"><select aria-label="${i+1}枚目の券種" data-f="type">${Object.entries(TT).map(([k,T])=>`<option value="${k}" ${r.type===k?'selected':''}>${T.n}</option>`).join('')}</select><select aria-label="${i+1}枚目の区分" data-f="cat">${CATS.map((c,j)=>`<option value="${j}" ${r.cat===j?'selected':''}>${c}</option>`).join('')}</select></div><div class="f2" style="margin-top:6px"><input data-f="holder" value="${esc(r.holder)}" placeholder="名義（同行者${i+1}）" aria-label="${i+1}枚目の名義">${src===1?`<span class="muted" style="align-self:center">${yen(TT[r.type].p[r.cat])}</span>`:`<input data-f="tid" class="tidin" autocapitalize="off" spellcheck="false" value="${esc(r.tid)}" placeholder="チケットID（英数字10桁）" aria-label="${i+1}枚目のチケットID" autocomplete="off">`}</div><button type="button" class="pill gh ic bx" data-rm="${i}" aria-label="${i+1}枚目を削除">${ic('x')}</button></div>`;
  const sync=()=>{sh.querySelectorAll('.brow').forEach(el=>{const r=rows[+el.dataset.i];el.querySelectorAll('[data-f]').forEach(f=>{const k=f.dataset.f;r[k]=k==='cat'?+f.value:f.value.trim()})});if($('#w-d-m'))dt=getDate('w-d');const sl=sh.querySelector('[name=wslot]:checked');if(sl)slot=sl.value;const wd_=$('#w-wd');if(wd_)withDate=wd_.checked};
  const draw=()=>{
   if(step===0){modal('チケットを購入・記録する',`<p style="margin:4px 0 12px;font-weight:700">どこで購入しますか？</p>${BUYSRC.map(b=>`<button type="button" class="srcbtn" data-src="${b.k}"><span class="it ${b.c}" style="color:#fff">${ic(b.ic)}</span><span><b>${b.n}</b><span class="muted">${b.d}</span></span><span class="chev">${ic('right')}</span></button>`).join('')}<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--blue);min-height:36px">券種と価格を確認する</summary><div style="margin-top:6px">${priceTable()}</div></details>`,`<button class="pill" data-close>閉じる</button>`);
@@ -767,7 +781,7 @@ function buy(){let step=0,src=0,rows=[],withDate=false,dt='',slot='09:30';const 
    modal(off?'公式チケットサイトで購入':'旅行会社・その他で購入',`<div class="steps"><i class="on"></i><i></i></div>
    ${off?`<div class="stp" style="margin-top:0"><p><span class="num">1</span>トップの「チケットを購入する」へ</p><p><span class="num">2</span>「来場日時を指定して購入する」なら、来場日時の予約も一緒に済みます</p><p><span class="num">3</span>券種・枚数を選んでカートへ → ログイン（またはアカウント登録）</p><p style="margin:0"><span class="num">4</span>支払い（クレジットカード一括・コンビニ払い）→ 購入完了メールを受け取る</p></div>
    <div style="margin-top:14px"><a class="cta" href="${OFF.ticket}" target="_blank" rel="noopener">公式チケットサイトで購入する${AR('ext')}</a></div>`
-   :`<div class="stp" style="margin-top:0"><p><span class="num">1</span>旅行会社などで購入し、チケットID（10桁）が書かれたメール・書面を受け取る</p><p><span class="num">2</span>公式チケットサイトでアカウント登録・ログイン</p><p style="margin:0"><span class="num">3</span>マイチケットの「チケットの追加登録」でIDを登録 → 来場日時を予約</p></div>
+   :`<div class="stp" style="margin-top:0"><p><span class="num">1</span>旅行会社などで購入し、チケットID（英数字10桁）が書かれたメール・書面を受け取る</p><p><span class="num">2</span>公式チケットサイトでアカウント登録・ログイン</p><p style="margin:0"><span class="num">3</span>マイチケットの「チケットの追加登録」でIDを登録 → 来場日時を予約</p></div>
    <div style="margin-top:14px"><a class="cta" href="${OFF.ticket}" target="_blank" rel="noopener">公式チケットサイトを開く${AR('ext')}</a></div>`}
    <p class="muted" style="margin:8px 0 0">${pre?'いまは前売期間（2027年3月18日まで）で、1日券は早割価格です。':'いまは会期中販売の期間です。'}3歳以下はチケット不要です。</p>`,`<button class="pill" id="w-b">戻る</button>${BTN('w-n',off?'購入した・記録する':'IDが届いた・記録する','cta sm')}`);
    $('#w-b').onclick=()=>{step=0;draw()};$('#w-n').onclick=()=>{step=2;draw()};return}
@@ -798,12 +812,12 @@ function buy(){let step=0,src=0,rows=[],withDate=false,dt='',slot='09:30';const 
   ok.onclick=()=>{sync();if(ok.disabled)return;const bad=rows.filter(r=>r.tid&&!idOk(r.tid)).length;snap();const lk=src===0||src===1||!!$('#w-l')?.checked;const ids=[];
    rows.forEach(r=>{const id=uid();ids.push(id);S.tickets.push({id,holder:r.holder||`同行者${S.tickets.length+1}`,type:r.type,cat:r.cat,price:TT[r.type].p[r.cat],tid:src===1?'':r.tid,src,linked:lk})});
    if(withDate&&dt){const ex=S.visits.find(v=>v.date===dt&&v.slot===slot);if(ex){ex.tix.push(...ids);ex.status='booked'}else S.visits.push({id:uid(),date:dt,slot,tix:ids,kids:0,status:'booked',changes:0,mode:'none',out:leg(),back:leg(),note:src===1?'コンビニで購入（来場日時予約付き）':''})}
-   save();render();close();toast(`${rows.length}枚のチケットを登録しました${bad?'（10桁でないIDがあります）':''}`,true)};
+   save();render();close();toast(`${rows.length}枚のチケットを登録しました${bad?'（英数字10桁でないIDがあります）':''}`,true)};
   valid()};
  draw()}
 function runTasks(L,start){let i=start||0;if(!L.length)return;
  const draw=()=>{if(i>=L.length){close();render();toast('手続きの記録が終わりました');return}const t=L[i];let f='';
-  if(t.k==='tid')f=`<label class="f" for="r-v" style="margin-top:0">チケットID（10桁）</label><input id="r-v" inputmode="numeric" autocomplete="off" placeholder="購入完了メール・書面に記載">`;
+  if(t.k==='tid')f=`<label class="f" for="r-v" style="margin-top:0">チケットID（英数字10桁）</label><input id="r-v" class="tidin" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="購入完了メール・書面に記載">`;
   if(t.k==='link')f=`<p style="font-weight:500;margin:0 0 6px">マイチケットの「チケットの追加登録」から10桁のIDを入力します。</p><label class="cb"><input type="checkbox" id="r-v">追加登録できた</label>`;
   if(t.k==='pick')f=`<label class="f" style="margin-top:0">来場日</label>${dateHTML('r-d','')}<label class="f">時間帯</label>${seg('rs',SLOTS,tk(t.ref).type==='night'?'17:00':'09:30')}<label class="cb"><input type="checkbox" id="r-v" checked>公式で予約できた</label>`;
   if(t.k==='book'){const v=vk(t.ref);f=`<label class="f" style="margin-top:0">予約できた時間帯</label>${seg('rs',SLOTS,v.slot)}<p class="muted">希望の枠が埋まっていたら、取れた枠を選んでください。</p>`}
@@ -872,12 +886,12 @@ function expiredShare(){setShare(null);toast('共有の期間（2027年12月31�
 setInterval(()=>{if(share&&document.visibilityState==='visible')pull()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 addEventListener('online',()=>{if(share)push()});
-const syncText=()=>({ok:`同期済み ${lastSync?new Date(lastSync).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''}`,busy:'同期中…',off:'オフライン（つながったら自動で同期）',err:'同期できませんでした。しばらくして自動でやり直します',gone:'この合言葉の計画が見つかりません',key:'合言葉が一致しないため読めません'})[syncState]||'';
+const syncText=()=>({ok:`同期済み ${lastSync?new Date(lastSync).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''}`,busy:'同期中…',off:'オフライン（つながったら自動で同期）',err:'同期できませんでした。しばらくして自動でやり直します',gone:'共有データが見つかりません（削除されたか、120日間使われなかった可能性があります）',key:'合言葉が一致しないため読めません'})[syncState]||'';
 function shareUI(){$('#shareLbl').innerHTML=share?'共有中<i class="shdot"></i>':'共有';const el=$('#syncline');if(el)el.textContent=syncText()}
 
 function openShare(){
  if(!share){modal('家族・友だちと共有',`<p style="margin:6px 0 10px">合言葉を作ると、この計画を<b>暗号化して</b>サーバーに保存し、合言葉を知っている人と一緒に見て・編集できます。スマホを替えたりデータが消えたりしても、合言葉を入れれば元に戻せます。</p>
-  <ul class="rules muted" style="font-size:14px"><li>中身はこのスマホの中で暗号化してから送ります。合言葉がなければ、サーバーの管理者でも読めません</li><li>合言葉をなくすと誰にも復元できません。家族・友だち以外には教えないでください</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます</li></ul>
+  <ul class="rules muted" style="font-size:14px"><li>中身はこのスマホの中で暗号化してから送ります。合言葉がなければ、サーバーの管理者でも読めません</li><li>合言葉をなくすと誰にも復元できません。家族・友だち以外には教えないでください</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。また、<b>120日間</b>だれも開かなかった共有データも削除されます</li></ul>
   <div style="margin-top:14px"><button class="cta" id="sh-new">合言葉を作って共有をはじめる${AR('users')}</button></div>
   <div class="or">合言葉をもらった人</div>
   <p style="margin:4px 0 0;text-align:center"><b>共有リンクを開くだけ</b>で参加できます</p>
@@ -886,13 +900,18 @@ function openShare(){
   if(!S.tickets.length&&!S.visits.length){$('#sh-new').disabled=true;$('#sh-new').insertAdjacentHTML('afterend','<p class="muted" style="text-align:center;margin:8px 0 0">チケットか来場日を登録すると、共有をはじめられます</p>')}
   $('#sh-new').onclick=createShare;$('#sh-join').onclick=()=>joinCode(normCode($('#sh-code').value));const jv=()=>{$('#sh-join').disabled=normCode($('#sh-code').value).length!==20};$('#sh-code').oninput=jv;jv();return}
  const url=shareURL(),msg=`GREEN×EXPO 2027 の来場計画を共有します。\n合言葉：${fmtCode(fullCode())}\n${url}`;
- modal('共有中',`<p class="muted" style="margin:6px 0 0">この合言葉を家族・友だちに送ってください</p><div class="code">${fmtCode(fullCode())}</div>
+ modal('共有中',`<p class="muted" style="margin:6px 0 0">この合言葉を共有したい相手に送ってください</p><div class="code">${fmtCode(fullCode())}</div>
   <div class="row" style="justify-content:center"><button class="pill" id="sh-copy">${ic('copy')}リンクをコピー</button><a class="pill pl" href="https://line.me/R/msg/text/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINEで送る</a></div>
   <p style="text-align:center;margin:14px 0 0;font-weight:700"><span id="syncline">${esc(syncText())}</span> <button class="pill gh ic" id="sh-sync" aria-label="今すぐ同期">${ic('sync')}</button></p>
-  <ul class="rules muted" style="font-size:14px;margin-top:10px"><li>中身は暗号化して保存しています。合言葉がないと誰にも読めません</li><li>誰かが編集すると、ほかの人の画面にも自動で反映されます</li><li>共有データは2027年12月31日にすべて自動で削除されます</li></ul>`,`<button class="pill gh" id="sh-leave">このスマホでの共有をやめる</button><button class="pill" data-close>閉じる</button>`);
+  <ul class="rules muted" style="font-size:14px;margin-top:10px"><li>中身は暗号化して保存しています。合言葉がないと誰にも読めません</li><li>誰かが編集すると、ほかの人の画面にも自動で反映されます</li><li>共有データは2027年12月31日、または120日間だれも開かなかったときに自動で削除されます（この端末の記録は残ります）</li></ul>`,`<button class="pill gh" id="sh-leave">共有をやめる</button><button class="pill" data-close>閉じる</button>`);
  $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('合言葉とリンクをコピーしました')}catch(e){toast('コピーできませんでした')}};
  $('#sh-sync').onclick=()=>{push()};
- $('#sh-leave').onclick=()=>{setShare(null);close();toast('このスマホでの共有をやめました（記録はこのスマホに残ります）')}}
+ $('#sh-leave').onclick=leaveShare}
+function leaveShare(){modal('共有をやめる',`<p style="margin:6px 0 4px">どちらにしますか？どちらの場合も、この端末の記録はそのまま残ります。</p>
+ <button type="button" class="srcbtn" id="lv-me"><span class="it">${ic('phone')}</span><span><b>この端末だけ抜ける</b><span class="muted">ほかの人は今までどおり共有を続けられます。合言葉があれば、あとでまた参加できます</span></span></button>
+ <button type="button" class="srcbtn" id="lv-all"><span class="it" style="background:var(--pinkbg);color:var(--pink)">${ic('trash')}</span><span><b>共有データを削除する</b><span class="muted">サーバーの共有データを消して、全員の共有を終わらせます。ほかの人の端末の記録は残りますが、同期は止まります</span></span></button>`,`<button class="pill" data-close>キャンセル</button>`);
+ $('#lv-me').onclick=()=>{setShare(null);close();toast('この端末の共有を解除しました')};
+ $('#lv-all').onclick=async()=>{const b=$('#lv-all');b.disabled=true;try{const r=await api('DELETE','/'+share.id,null,share.sec);if(r.status===200||r.status===404){setShare(null);close();toast('共有データを削除しました')}else toast('削除できませんでした')}catch(e){toast('共有サーバーにつながりません')}b.disabled=false}}
 async function createShare(){const b=$('#sh-new');if(!S.tickets.length&&!S.visits.length)return;b.disabled=true;
  try{if(!crypto.subtle)throw new Error('nosubtle');stamp();const sec=randSec(12);
   const {status,j}=await api('POST','',{data:await enc(payload(),'',sec)},sec);
@@ -1027,6 +1046,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.run)runTasks(tasks(),+d.run);
  if(d.runv)runTasks(vTasks(vk(d.runv)));
  if(d.runt)runTasks(tasks().filter(t=>t.ref===d.runt&&t.k!=='pick'));
+ if(d.jump)document.getElementById(d.jump)?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(d.runp)runTasks(tasks().filter(t=>t.k==='park'&&t.ref===d.runp));
  if(d.runb){const [v,l]=d.runb.split('|');runTasks(tasks().filter(t=>t.k==='bus'&&t.ref===v&&t.d===l))}
  if('addv' in d)editVisit();
  if(d.mon)setMon(+d.mon,true);

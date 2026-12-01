@@ -7,6 +7,17 @@
 // 2027年12月31日 23:59:59（日本時間）を過ぎたら、すべての共有データを削除して受け付けを終了します。
 export const EXPIRES_AT = Date.parse('2027-12-31T23:59:59+09:00');
 export const MAX_CT = 96 * 1024; // 暗号文（Base64）の上限
+// 120日間、だれも開かず編集もしなかった計画は削除する（容量の節約）
+export const IDLE_MS = 120 * 24 * 60 * 60 * 1000;
+const TOUCH_MS = 3 * 24 * 60 * 60 * 1000; // 開いたときの「最終利用日時」の更新は3日に1回まで（書き込み回数の節約）
+
+export async function sweep(env, now = Date.now()) {
+  try { await env.DB.prepare('DELETE FROM plans WHERE updated < ?1').bind(now - IDLE_MS).run(); } catch (e) {}
+}
+export async function touch(env, id, updated, now = Date.now()) {
+  if (now - updated < TOUCH_MS) return;
+  try { await env.DB.prepare('UPDATE plans SET updated = ?1 WHERE code = ?2').bind(now, id).run(); } catch (e) {}
+}
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 

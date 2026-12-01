@@ -1,7 +1,7 @@
 // オフラインでも開けるようにするための Service Worker
 // ページを更新したら VERSION の数字を上げると、古いキャッシュが入れ替わります
-const VERSION = 'v18';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const VERSION = 'v19';
+const SHELL = ['/', '/index.html', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -23,8 +23,8 @@ self.addEventListener('fetch', e => {
   // ページ本体：まずネットから、つながらなければキャッシュ
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('/index.html', copy)); return res; })
-        .catch(() => caches.match('/index.html'))
+      fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(url.pathname === '/' ? '/index.html' : url.pathname, copy)); return res; })
+        .catch(async () => (await caches.match(url.pathname === '/' ? '/index.html' : url.pathname)) || caches.match('/index.html'))
     );
     return;
   }
