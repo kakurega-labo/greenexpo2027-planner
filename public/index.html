@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXPO2027 予約手帳</title>
+<meta name="description" content="GREEN×EXPO 2027（横浜・上瀬谷）の入場チケット・来場日時予約・シャトルバス予約を、家族や友だちとまとめて管理できる非公式ツール。やることを順に案内し、カレンダー追加・当日モード・割り勘・見たい展示の管理にも対応。">
+<link rel="canonical" href="https://greenexpo2027-planner.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="GREEN×EXPO 2027 予約手帳">
+<meta property="og:title" content="GREEN×EXPO 2027 予約手帳（非公式）">
+<meta property="og:description" content="チケット・来場日時・シャトルバスの予約をまとめて管理。やることを順に案内します。">
+<meta property="og:url" content="https://greenexpo2027-planner.pages.dev/">
+<meta property="og:image" content="https://greenexpo2027-planner.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GREEN×EXPO 2027 予約手帳 ― チケット・来場日時・シャトルバスの予約をまとめて管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0b5cc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="予約手帳">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday visitor tool in the expo's own voice: bright, friendly, orderly
+   IDEA the expo's visitor web: royal blue fields, white rounded cards, pink pill actions, flowing green/pink/cyan ribbons on white
+   PICTURE countdown in blue digit tiles framed by flowing ribbons, then the next-visit pass with its 4-step progress on the blue band
+   COLOUR white + royal blue lead, pink for the action, pale blue for secondary, green/lime/cyan/peach only in ribbons and ticket panels
+   TYPE Noto Sans JP 700/900 + Montserrat 700/800 for Latin and figures
+   LAYOUT header + blue tab bar; home: centred hero, blue band with pass and to-dos, journey cards; phone: single column */
+:root{color-scheme:light;--bg:#eef2f7;--card:#ffffff;--ink:#1d2633;--mut:#5b6676;--line:#dfe6ef;--blue:#0b5cc4;--blueF:#0b5cc4;--band:#0b5cc4;--pale:#dcedfb;--pink:#d9126f;--pinkF:#e0187a;--pinkbg:#fde5ef;--green:#0f8f4d;--greenbg:#e0f4e8;--sunbg:#fff4c4}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{scroll-padding-top:130px}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+.en,.num{font-family:Montserrat,"Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-weight:900;line-height:1.25;margin:0}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{color:inherit}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+/* header + nav */
+header.top{background:var(--card)}
+.bar{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;flex-direction:column;line-height:1.2;text-decoration:none;margin-right:auto}
+.brand .en{color:var(--blue);font-weight:800;font-size:13px;letter-spacing:.02em}
+.brand b{font-size:19px;font-weight:900}
+.tag{font-size:12px;font-weight:700;color:var(--mut);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+nav.tabs{position:sticky;top:0;z-index:30;background:var(--blueF);box-shadow:0 2px 10px rgba(0,40,110,.18)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:0}
+nav.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;position:relative;border-left:1px solid rgba(255,255,255,.28)}
+nav.tabs a:first-child{border-left:0}
+nav.tabs a[aria-current]{background:var(--card);color:var(--blue);border-left-color:transparent}nav.tabs a[aria-current]+a{border-left-color:transparent}nav.tabs a[aria-current] svg.i{stroke-width:2.1}
+nav.tabs a:not([aria-current]){color:#d3e3f9}
+nav.tabs .n{font:700 12px Montserrat;background:var(--pinkF);color:#fff;border-radius:999px;padding:0 6px;line-height:18px}
+/* ribbons */
+.rib{position:absolute;pointer-events:none}
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--card);text-align:center;padding:40px 0 44px}
+.hero .wrap{position:relative;max-width:760px}
+.hero .en{color:var(--blue);font-weight:800;font-size:clamp(22px,3.6vw,34px);letter-spacing:.01em;line-height:1.1}
+.hero .sub{color:var(--blue);font-weight:700;margin:6px 0 0}
+.count{display:inline-flex;align-items:center;gap:10px;background:var(--pale);border-radius:999px;padding:12px 26px;margin:22px 0 14px}
+.count small{font-weight:900;color:var(--blue);line-height:1.2;text-align:left;font-size:14px}
+.count .d{display:inline-grid;place-items:center;width:clamp(40px,7vw,52px);height:clamp(54px,9vw,68px);background:var(--blueF);color:#fff;border-radius:10px;font:800 clamp(32px,6vw,44px) Montserrat;margin-left:4px}
+.count b{font-weight:900;color:var(--blue);font-size:20px;align-self:flex-end}
+.facts{display:grid;justify-items:center;gap:4px;color:var(--mut);font-size:14px;font-weight:500}
+.facts div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}.facts span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px auto 0;max-width:560px}
+.kpi{background:var(--bg);border-radius:20px;padding:12px 8px}
+.kpi b{display:block;font:800 26px/1.1 Montserrat;color:var(--blue)}
+.kpi span{font-size:13px;color:var(--mut);font-weight:500}
+/* page head (non-home) */
+.phead{position:relative;overflow:hidden;background:var(--card);text-align:center;padding:70px 0 52px}.pr-tr{top:-112px;right:-24px;width:150px;height:180px}.pr-tl{top:-58px;left:-72px;width:260px;height:116px}.pr-bl{bottom:-100px;left:-12px;width:180px;height:150px}.pr-br{bottom:-96px;right:-12px;width:150px;height:150px}
+.phead .wrap{position:relative;z-index:1}.phead h2,.phead p{max-width:640px;margin-inline:auto}.phead h2{color:var(--blue);font-size:clamp(26px,4vw,34px)}
+.phead p{margin:6px auto 0;color:var(--mut);max-width:640px;font-size:15px}
+/* band */
+.band{background:var(--band);padding:40px 0 48px;position:relative;overflow:hidden}
+.shead{display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:clamp(22px,3vw,28px);margin-bottom:18px}
+.shead::before,.shead::after{content:"";width:22px;height:3px;background:currentColor;border-radius:3px;transform:rotate(55deg)}
+.shead::after{transform:rotate(-55deg)}
+.shead.bl{color:var(--blue)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--card);border-radius:28px;padding:22px}
+main section[hidden]{display:none}
+.sec{padding-block:40px}
+/* buttons */
+.cta{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;padding:0 54px 0 22px;white-space:nowrap;border:0;border-radius:999px;background:var(--pinkF);color:#fff;font:700 16px/1.3 "Noto Sans JP",sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.cta .ar{position:absolute;right:12px;width:34px;height:34px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center}
+.cta:active,.pill:active{transform:scale(.98)}
+.cta.blue{background:var(--blueF)}
+.cta.sm{min-height:46px;font-size:15px;padding:0 46px 0 18px;width:auto}
+.cta.sm .ar{width:28px;height:28px;right:9px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font:700 15px/1.2 "Noto Sans JP",sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pill.pl{border-color:transparent;background:var(--pale)}
+.pill.gh{border-color:transparent;background:transparent;color:var(--mut)}
+.pill.ic{width:44px;padding:0}
+.cta:disabled{background:#c3cad4;color:#fff;cursor:not-allowed;transform:none}.cta:disabled .ar{border-color:rgba(255,255,255,.7)}
+.pill:disabled{background:#eef1f5;border-color:#d8dee6;color:#9aa4b1;cursor:not-allowed;transform:none}
+.ptable{font-size:14px;table-layout:fixed;min-width:300px}.ptable th{padding:8px 6px}.ptable td{padding:7px 8px}.ptable td.g{font-size:13px;line-height:1.4}.ptable td.dsc{font-size:12px;line-height:1.5}.ptable td,.ptable th{padding:7px 5px}.ptable td.r{font-size:14px}.ptable td.ct{white-space:nowrap;text-align:center}.ptable th.r{text-align:right}.ps{display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px}
+.srcbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:0;border-radius:20px;padding:14px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}.srcbtn b{display:block;font-size:17px}.srcbtn:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.sheet{overflow-x:hidden}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}select:disabled{opacity:.5}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.pc{background:var(--bg);border-radius:20px;padding:14px 16px}.pc b{font-size:17px}
+.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pr span{background:var(--card);border-radius:14px;padding:6px 8px;text-align:center}.pr small{display:block;color:var(--mut);font-size:12px;font-weight:700}.pr b{font-size:16px;color:var(--blue)}
+.brow{position:relative;background:var(--bg);border-radius:18px;padding:12px 48px 12px 12px;margin-top:10px}.brow .bx{position:absolute;top:6px;right:4px}
+.brow select,.brow input{min-height:44px;font-size:16px}
+/* pass */
+.pass .lab{display:inline-block;background:var(--pale);color:var(--blue);font-weight:900;border-radius:999px;padding:4px 14px;font-size:14px}
+.pass .main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:14px 0 4px}
+.dte b{display:block;font:800 clamp(44px,7vw,58px)/1 Montserrat;color:var(--blue)}
+.dte span{font-weight:900;color:var(--mut)}
+.dte .sat{color:#1d8fd1}.dte .sun{color:var(--pink)}
+.perf{height:24px;margin:12px -22px;position:relative}
+.perf::before{content:"";position:absolute;left:22px;right:22px;top:50%;border-top:2px dashed var(--line)}
+.perf::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 0 50%,var(--band) 12px,transparent 13px),radial-gradient(circle at 100% 50%,var(--band) 12px,transparent 13px)}
+.track{display:grid;margin:4px 0 16px}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
+.st::before{content:"";position:absolute;top:16px;left:-50%;right:50%;height:4px;background:var(--line);z-index:0}
+.st:first-child::before{display:none}
+.st.ok::before,.st.now::before{background:var(--blueF)}
+.st .c{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--mut);position:relative;z-index:1;border:3px solid var(--card)}
+.st.ok .c{background:var(--blueF);color:#fff}.st.ok{color:var(--ink)}
+.st.now .c{background:var(--pinkF);color:#fff;box-shadow:0 0 0 4px var(--pinkbg)}.st.now{color:var(--pink)}
+/* todo */
+.todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 4px;border:0;border-top:1.5px solid var(--line);background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.todo:first-child{border-top:0}
+.todo:hover b{color:var(--blue)}
+.todo b{display:block;font-size:15px}
+.it{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--pale);color:var(--blue)}
+.it.bus{background:var(--pinkbg);color:var(--pink)}
+.chev{color:var(--blue)}
+.muted{color:var(--mut);font-size:13px}
+.empty{text-align:center;padding:24px 8px;color:var(--mut)}
+/* journeys */
+.jl{display:grid;gap:16px}
+.jc{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px}
+.jc .dte{background:var(--pale);border-radius:20px;text-align:center;padding:14px 4px;align-self:start}
+.jc .dte b{font-size:28px}
+.fare{font-size:13px;color:var(--mut);white-space:nowrap}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg);cursor:pointer;font-weight:700}.sw input{position:absolute;opacity:0;width:1px;height:1px}.tg{width:52px;height:30px;border-radius:30px;background:#c3cfdd;position:relative;flex:none;transition:background .2s}.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.sw input:checked+.tg{background:var(--blueF)}.sw input:checked+.tg::after{transform:translateX(22px)}.sw input:focus-visible+.tg{outline:3px solid #f5a623}.sw small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.gstep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}.gstep .n{width:44px;height:44px;border-radius:50%;background:var(--blueF);color:#fff;display:grid;place-items:center;font:800 20px Montserrat}.gstep h3{font-size:18px;color:var(--blue);margin-bottom:4px}.gstep p{margin:0;font-size:15px}
+.sample{position:relative;border:2.5px dashed color-mix(in srgb,var(--blue) 35%,transparent);border-radius:32px;padding:30px 12px 12px}.sample::before{content:"見本";position:absolute;top:-14px;left:20px;background:var(--pinkF);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:2px 14px}
+.rules{margin:0;padding-left:1.2em}.rules li{margin:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 12px 3px 3px;border-radius:999px;background:var(--bg)}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px "Noto Sans JP"}
+.bd{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--pale);color:var(--blue)}.b-ng{background:var(--pinkbg);color:var(--pink)}.b-n{background:var(--bg);color:var(--mut)}
+.warn{background:var(--pinkbg);color:var(--pink);border-radius:14px;padding:10px 14px;font-size:14px;margin-top:10px;font-weight:500}
+.note{background:var(--pale);border-radius:14px;padding:10px 14px;font-size:14px;margin-top:10px}
+/* service cards (links / tickets) */
+.svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);border-radius:28px;overflow:hidden;background:var(--card);text-decoration:none;min-height:150px;position:relative}
+.svc .l{padding:20px 18px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.svc .l b{font-size:20px;font-weight:900;line-height:1.35}
+.svc .l .en{font-size:13px;font-weight:700;color:var(--mut)}
+.svc .r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;padding:14px 8px;text-align:center}
+.svc .r .en{font-weight:800;font-size:14px;letter-spacing:.06em;line-height:1.2}
+.svc .r svg.i{width:44px;height:44px;stroke-width:1.6}
+.svc .x{position:absolute;top:12px;right:12px;width:30px;height:30px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;color:#fff}
+.svc .x svg{width:15px;height:15px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.p-pink{background:var(--pinkF)}.p-blue{background:var(--blueF)}.p-green{background:#119a52}.p-navy{background:#22307e}.p-orange{background:#e07812}.p-sky{background:#1b8fd6}
+.tk .l{gap:6px}
+.tk{grid-template-columns:minmax(0,1fr) 120px}.stubr>*{position:relative;z-index:1}.stubr>svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.stubr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px 14px 16px;color:#fff;overflow:hidden}
+.tk::before{content:"";position:absolute;z-index:3;pointer-events:none;top:16px;bottom:16px;left:calc(100% - 120px - 5px);width:10px;background:radial-gradient(circle at 5px 50%,var(--bg) 3.6px,transparent 4.1px) 0 0/10px 16px;background-repeat:no-repeat space}
+.tk::after{content:"";position:absolute;z-index:3;pointer-events:none;top:-9px;bottom:-9px;left:calc(100% - 120px - 9px);width:18px;background:radial-gradient(circle at 50% 9px,var(--bg) 8.6px,transparent 9.1px) top/18px 18px no-repeat,radial-gradient(circle at 50% 9px,var(--bg) 8.6px,transparent 9.1px) bottom/18px 18px no-repeat}
+.stjp{writing-mode:vertical-rl;text-orientation:upright;font-family:"Noto Sans JP",sans-serif;font-size:26px;font-weight:900;letter-spacing:.08em;line-height:1}
+.sten{font:700 10px/1.2 Montserrat;letter-spacing:.04em;text-align:center;opacity:.95}
+.stcat{font-size:12px;font-weight:700;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.st-day,.st-dayreg{background:#fff;color:#0b5cc4}
+.st-night .stjp,.st-season .stjp,.st-summer .stjp,.st-special .stjp,.st-night .sten,.st-season .sten,.st-summer .sten,.st-special .sten{text-shadow:0 1px 3px rgba(0,0,0,.2)}
+.st-day .stcat,.st-dayreg .stcat{background:#0b5cc4;color:#fff}
+.st-night{background:linear-gradient(160deg,#2a6fd0,#0f4fae)}
+.st-season{background:linear-gradient(160deg,#cfe23a,#a9cc1e)}
+.st-summer{background:linear-gradient(160deg,#6fd0cf,#3fb3b4)}
+.st-special{background:linear-gradient(160deg,#f7b5cc,#ef8fb3)}
+.tk .nm{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px}
+.tk .tid{font:700 15px Montserrat;letter-spacing:.06em}.tidb{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:4px 0;font:700 15px Montserrat;letter-spacing:.06em;color:var(--ink);cursor:pointer;min-height:32px}.tidb svg{color:var(--blue)}
+.tk .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.addcard{border:2.5px dashed color-mix(in srgb,var(--blue) 40%,transparent);border-radius:28px;min-height:150px;display:grid;place-items:center;align-content:center;gap:6px;background:transparent;color:var(--blue);font:700 16px "Noto Sans JP";cursor:pointer}
+/* price table */
+.ptable{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+.ptable th{background:var(--blueF);color:#fff;font-weight:700;padding:8px;white-space:nowrap}
+.ptable td{border:1px solid var(--line);padding:8px 10px;vertical-align:middle}
+.ptable td.r{text-align:right;font:700 15px Montserrat;white-space:nowrap}
+.ptable td.g{background:var(--pale);font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto}
+details.acc{background:var(--card);border-radius:28px;padding:0}
+details.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;background:var(--pale);color:var(--blue);font-weight:900;border-radius:28px;padding:0 20px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc[open] summary{border-radius:28px 28px 0 0}
+details.acc .in{padding:18px}
+/* calendar */
+.calbox{max-width:560px;margin:0 auto;background:var(--card);border-radius:28px;padding:16px 16px 18px}.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.calhead b{font-size:22px;font-weight:900;color:var(--blue)}.calhead b .en{font-size:15px;color:var(--mut);margin-left:6px}.calhead .pill:disabled{opacity:.3;cursor:default}.mchips{display:flex;gap:4px;justify-content:space-between;margin:10px 0 12px}.mchips button{flex:1;min-height:36px;border:0;border-radius:999px;background:var(--bg);color:var(--mut);font:700 13px "Noto Sans JP";cursor:pointer;position:relative;padding:0}.mchips button[aria-current]{background:var(--blueF);color:#fff}.mchips button i{position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--pinkF)}
+.cal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cal::-webkit-scrollbar{display:none}
+.mon{flex:0 0 100%;scroll-snap-align:start}
+.mon h3{color:var(--blue);font-size:20px;margin-bottom:8px}
+.mon h3 .en{font-size:14px;color:var(--mut);margin-left:6px}
+.dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dg .w{font-size:12px;color:var(--mut);font-weight:700}
+.dg .w:first-child{color:var(--pink)}.dg .w:nth-child(7){color:#1d8fd1}
+.dc{aspect-ratio:1;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 14px Montserrat;cursor:pointer;position:relative;padding:0}
+.dc:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.dc:disabled{background:transparent;opacity:.35;cursor:default;box-shadow:none}
+.dc.sum{background:var(--sunbg)}
+.dc.v{background:var(--blueF);color:#fff}.dc.vp{background:var(--pinkF);color:#fff}
+.calnav{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+/* bus */
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:700 13px "Noto Sans JP",sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:5px;fill:var(--ink)}
+.legs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.leg{border-radius:20px;padding:14px;background:var(--bg)}
+.leg h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+/* form + modal */
+label.f{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+input,select,textarea{font:16px/1.4 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid #c3cfdd;border-radius:12px;padding:10px 12px;width:100%;min-height:48px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:0;box-shadow:0 0 0 3px var(--pale)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blueF);flex:none;box-shadow:none}
+.cb{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--bg);margin-top:6px;cursor:pointer}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--pale);color:var(--blue);font:700 15px Montserrat,"Noto Sans JP";cursor:pointer}
+.seg input:checked+span{background:var(--blueF);color:#fff}
+.seg input:focus-visible+span{outline:3px solid #f5a623}
+#ov{position:fixed;inset:0;background:rgba(4,28,70,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+#ov.on{display:flex}
+.sheet:focus{outline:none}
+.sheet{background:var(--card);border-radius:28px;width:min(560px,100%);max-height:calc(100% - 12px);overflow:auto;padding:24px 22px 0}
+@media(min-width:700px){#ov{align-items:center}}
+.sh{display:flex;align-items:center;gap:8px}.sh h3{margin-right:auto;color:var(--blue);font-size:21px}
+.mfoot>:only-child{margin-inline:auto}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);padding:16px 0 20px;margin-top:12px}
+.steps{display:flex;gap:6px;margin:8px 0 14px}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--blueF)}
+.ttc{background:var(--bg);border-radius:20px;padding:14px 16px;margin-top:10px}.ttc>b{font-size:17px}.ttc>.muted{display:block;margin-bottom:6px}.ttr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.ttr .en{font-weight:700;white-space:nowrap}.ttr small{display:block;color:var(--mut);font-size:12px;line-height:1.2;white-space:nowrap}.ttr>span:first-child{font-weight:700;line-height:1.3}.qty{display:inline-flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding:3px}.qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--pale);color:var(--blue);font:800 20px Montserrat;cursor:pointer;display:grid;place-items:center}.qty button:disabled{opacity:.35;cursor:default}.qty output{min-width:2.2em;text-align:center;font:800 17px Montserrat}.ttr.on .qty output{color:var(--pink)}.sum{width:100%;border-collapse:collapse;margin:6px 0 4px}.sum td{padding:8px 4px;border-bottom:1px solid var(--line)}.sum td.r{text-align:right;white-space:nowrap;font-family:Montserrat;font-weight:700}.sum tfoot td{border:0;font-weight:900;font-size:17px}#w-tot{margin-right:auto}.tot{line-height:1.25}.tot b{display:block;font:800 20px Montserrat;color:var(--blue)}.tot span{font-size:12px;color:var(--mut)}.grp{font-weight:900;color:var(--blue);margin:16px 0 0}.idrow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;margin-top:8px}
+.pt{display:grid;grid-template-columns:minmax(7em,1fr) repeat(3,minmax(0,66px));gap:6px;align-items:center;font-size:14px}
+.pt input{padding:8px 4px;text-align:center}
+.pt .h{color:var(--mut);font-size:12px;text-align:center;line-height:1.3}
+.stp{background:var(--bg);border-radius:20px;padding:14px;margin-top:10px}
+.stp p{margin:0 0 10px;font-weight:900}.stp p:has(>.num){display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}.stp p .num{margin-top:1px;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pinkF);color:#fff;font-size:14px;margin-right:6px}
+#toast{white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a2a5e;color:#fff;padding:10px 12px 10px 18px;border-radius:999px;display:none;align-items:center;gap:12px;z-index:60;font-size:15px;max-width:calc(100% - 32px)}
+#toast.on{display:flex}#toast button{background:none;border:0;color:#9fd0ff;font:700 15px "Noto Sans JP";cursor:pointer;min-height:36px}
+.shdot{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block;margin-left:2px}
+.code{font:800 clamp(26px,8vw,34px)/1.2 Montserrat;letter-spacing:.06em;color:var(--blue);text-align:center;background:var(--pale);border-radius:20px;padding:14px 8px;margin:8px 0 10px;user-select:all}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:20px 0 4px}.or::before,.or::after{content:"";flex:1;border-top:1.5px solid var(--line)}
+.notice{background:var(--card);border-radius:24px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:20px}
+.notice .it{background:var(--pinkbg);color:var(--pink)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1.5px solid var(--line);align-items:baseline}
+.tl li:first-child{border-top:0}
+.tl .t{font:800 22px/1 Montserrat;color:var(--blue);white-space:nowrap}
+.tl .t.na{font-size:14px;color:var(--mut)}
+.tl b{display:block;font-size:17px}
+.tl li.big .t{color:var(--pink)}
+.cost{width:100%;border-collapse:collapse;font-size:15px}
+.cost th{font-size:13px;color:var(--mut);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.cost th:first-child{text-align:left}
+.cost td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-family:Montserrat;font-weight:700}
+.cost td:first-child{text-align:left;font-family:"Noto Sans JP";white-space:normal}
+.cost tfoot td{border:0;font-size:17px;color:var(--blue)}
+.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--pale);border-radius:20px;padding:12px 16px;margin-top:14px}
+.split b.en{font-size:26px;color:var(--blue)}
+.recimg{width:100%;border-radius:18px;display:block;box-shadow:0 0 0 1.5px var(--line)}
+.exrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}.exn{font-weight:700;font-size:15px;line-height:1.4}
+.calrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.calrow:first-of-type{border-top:0}
+footer{background:var(--band);color:#fff;padding:28px 0 36px;font-size:13px}
+footer p{margin:0 0 8px;opacity:.9}
+footer details summary{cursor:pointer;font-weight:700;min-height:36px}
+footer .pill{border-color:#fff;background:transparent;color:#fff;min-height:38px;font-size:14px}
+footer textarea{margin-top:8px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav.tabs a{flex-direction:column;gap:0;font-size:12px;min-height:58px}nav.tabs .n{position:absolute;top:5px;left:56%}.legs,.f2{grid-template-columns:minmax(0,1fr)}.jc{grid-template-columns:70px minmax(0,1fr);gap:12px}.jc .dte b{font-size:22px}.svc .l b{font-size:17px}.tk .nm{font-size:19px}.card{padding:18px}.perf{margin-inline:-18px}.count{padding:10px 16px;gap:6px}.kpi b{font-size:22px}.tag{display:none}nav.tabs a{font-size:11px}.jc{grid-template-columns:minmax(0,1fr);gap:10px}.jc .dte{display:flex;align-items:baseline;gap:8px;justify-self:start;padding:6px 16px;border-radius:999px}.jc .dte b{font-size:22px}.cta{font-size:15px}}
+@media(max-width:600px){.phead{padding:64px 0 46px}.phead p{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.rib[style*=top]{animation:sway 9s ease-in-out infinite alternate}@keyframes sway{to{transform:translateY(8px) rotate(1.5deg)}}}
+@media(max-width:600px){.dp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.brow .f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.brow select,.brow input{padding:8px 8px;font-size:15px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbc3d6"/><stop offset="1" stop-color="#e83d86"/></linearGradient>
+<linearGradient id="gG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0d9b4c"/><stop offset=".6" stop-color="#8ccf3a"/><stop offset="1" stop-color="#e1e53c"/></linearGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee0f2"/><stop offset="1" stop-color="#0b5cc4"/></linearGradient>
+<linearGradient id="gL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3ea45"/><stop offset="1" stop-color="#5fcbe6"/></linearGradient>
+<linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c2"/><stop offset="1" stop-color="#f4927f"/></linearGradient>
+</defs>
+<symbol id="r-pink" viewBox="0 0 300 360"><path fill="url(#gP)" d="M300 0V330C250 365 168 340 150 280C132 220 196 186 182 128C170 72 96 58 82 0Z"/></symbol>
+<symbol id="r-green" viewBox="0 0 360 300"><path fill="url(#gG)" d="M0 30C90 22 156 92 196 170C226 230 284 272 360 300H0Z"/></symbol>
+<symbol id="r-cyan" viewBox="0 0 260 260"><path fill="url(#gC)" d="M260 30C196 34 134 80 118 142C102 204 146 250 206 260H260Z"/></symbol>
+<symbol id="r-lime" viewBox="0 0 360 160"><path fill="url(#gL)" d="M0 0H360C334 62 262 100 182 100C110 100 62 136 42 160C10 118 0 60 0 0Z"/></symbol>
+<symbol id="r-peach" viewBox="0 0 120 240"><path fill="url(#gO)" d="M0 20C64 30 112 80 106 140C100 196 46 226 0 236Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M5 6h14a1.5 1.5 0 0 1 1.5 1.5v2.2a2.3 2.3 0 0 0 0 4.6v2.2A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5v-2.2a2.3 2.3 0 0 0 0-4.6V7.5A1.5 1.5 0 0 1 5 6z"/><g fill="currentColor" stroke="none"><circle cx="15" cy="9" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="15" r="1"/></g></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M6.5 5h11A3 3 0 0 1 20.5 8v10a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM3.5 10h17M8 3v4M16 3v4"/><g fill="currentColor" stroke="none"><circle cx="8" cy="14" r="1.1"/><circle cx="12" cy="14" r="1.1"/><circle cx="16" cy="14" r="1.1"/><circle cx="8" cy="17.5" r="1.1"/><circle cx="12" cy="17.5" r="1.1"/></g></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><path d="M7 3.5h10A3 3 0 0 1 20 6.5V17H4V6.5a3 3 0 0 1 3-3zM4 11.5h16M8.5 7h7M7 17v2.5M17 17v2.5"/><g fill="currentColor" stroke="none"><circle cx="7.8" cy="14.3" r="1.2"/><circle cx="16.2" cy="14.3" r="1.2"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.6a2 2 0 0 1 3.4 0l7.2 12.6a2 2 0 0 1-1.7 3H4.8a2 2 0 0 1-1.7-3zM12 9.5v4.5"/><circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5V7M6.5 7l.8 11.6A1.6 1.6 0 0 0 8.9 20h6.2a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10 11v5M14 11v5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 0 1 3 3L8.7 18.5zM13.8 7l3.2 3.2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.2L19 11M4.5 11h15a1 1 0 0 1 1 1v4.5h-17V12a1 1 0 0 1 1-1zM6 16.5V19M18 16.5V19"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5.5 18.5C5.5 10 10.5 5 19.5 4.5c-.5 9-5.5 14-14 14zM5.5 18.5 12 12"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 6.8a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10.2-7.5 10.2z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M6.5 3.5h12v14h-12a2 2 0 0 0-2 2V5.5a2 2 0 0 1 2-2zM4.5 19.5a2 2 0 0 0 2 2h12v-4M9 7.5h6M9 10.5h4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="3.2"/><circle cx="16" cy="8.5" r="3.2"/><path d="M2.5 19.5c.4-3.3 2.6-5.3 5.5-5.3s5.1 2 5.5 5.3M14.4 14.4c.5-.1 1-.2 1.6-.2 2.9 0 5.1 2 5.5 5.3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 10.5a5.5 5.5 0 0 1 11 0V14l1.5 2.5H5L6.5 14zM10 19.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2v2h-2zM14 19.5h1.5M19.5 14v2"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 10.5A7.5 7.5 0 0 0 6 7L4.5 8.5M4.5 4.5v4h4M4.5 13.5A7.5 7.5 0 0 0 18 17l1.5-1.5M19.5 19.5v-4h-4"/></symbol>
+<symbol id="i-yen" viewBox="0 0 24 24"><path d="M6.5 4.5 12 12l5.5-7.5M12 12v7.5M8 12.5h8M8 16h8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 15.8l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/></symbol>
+<symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM12 9.5C10 7.5 10 4.5 12 3c2 1.5 2 4.5 0 6.5zM14.5 12c2-2 5-2 6.5 0-1.5 2-4.5 2-6.5 0zM12 14.5c2 2 2 5 0 6.5-2-1.5-2-4.5 0-6.5zM9.5 12c-2 2-5 2-6.5 0 1.5-2 4.5-2 6.5 0z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.7 3.4M6.4 7.5A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.1-1M10 10.1a3 3 0 0 0 4 4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap bar">
+ <a class="brand" href="#home"><span class="en">GREEN×EXPO 2027</span><b>予約手帳</b></a>
+ <span class="tag">非公式の個人用ツール</span>
+ <button class="pill pl" id="shareBtn" style="min-height:40px;font-size:14px"><svg class="i" style="width:18px;height:18px"><use href="#i-users"/></svg><span id="shareLbl">共有</span></button>
+</div></header>
+<nav class="tabs" id="tabs"><div class="wrap">
+ <a href="#home"><svg class="i"><use href="#i-home"/></svg>ホーム<span class="n" id="nb"></span></a>
+ <a href="#tickets"><svg class="i"><use href="#i-ticket"/></svg>チケット</a>
+ <a href="#visits"><svg class="i"><use href="#i-cal"/></svg>来場日時</a>
+ <a href="#bus"><svg class="i"><use href="#i-bus"/></svg>バス</a>
+ <a href="#guide"><svg class="i"><use href="#i-book"/></svg>使い方</a>
+</div></nav>
+
+<main>
+ <section id="v-home">
+  <div class="hero">
+   <svg class="rib" style="top:-30px;right:-40px;width:clamp(130px,22vw,300px);height:clamp(156px,26vw,360px)"><use href="#r-pink"/></svg>
+   <svg class="rib" style="top:-10px;left:-20px;width:clamp(150px,24vw,340px);height:clamp(66px,10.6vw,150px)"><use href="#r-lime"/></svg>
+   <svg class="rib" style="bottom:-6px;left:-10px;width:clamp(150px,24vw,330px);height:clamp(125px,20vw,275px)"><use href="#r-green"/></svg>
+   <svg class="rib" style="bottom:-10px;right:-10px;width:clamp(110px,17vw,230px);height:clamp(110px,17vw,230px)"><use href="#r-cyan"/></svg>
+   <div class="wrap">
+    <div class="en">GREEN×EXPO 2027</div>
+    <p class="sub">にいく準備を、ここでまとめて</p>
+    <div class="count" id="count"></div>
+    <div class="facts"><div><span><svg class="i" style="width:16px;height:16px"><use href="#i-cal"/></svg>2027.3.19 – 9.26</span><span><svg class="i" style="width:16px;height:16px"><use href="#i-pin"/></svg>横浜・上瀬谷</span></div><div><span><svg class="i" style="width:16px;height:16px"><use href="#i-clock"/></svg>9:30–21:30（最終入場 21:00）</span></div></div>
+    <div class="kpis" id="kpis"></div>
+   </div>
+  </div>
+  <div class="wrap" id="notice"></div>
+  <div class="band">
+   <div class="wrap cols">
+    <div><h2 class="shead">次の来場</h2><div class="card pass" id="pass"></div></div>
+    <div><h2 class="shead">やること</h2><div class="card"><p class="muted" id="tasksub" style="margin:0 0 6px"></p><div id="tasks"></div><button class="cta" id="runall" style="margin-top:14px">まとめて進める<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-right"/></svg></span></button></div></div>
+   </div>
+  </div>
+  <div class="wrap sec">
+   <h2 class="shead bl">来場ごとの準備</h2>
+   <div class="jl" id="journeys"></div>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="pill" data-addv><svg class="i"><use href="#i-plus"/></svg>来場日を追加</button><button class="pill pl" data-record><svg class="i"><use href="#i-image"/></svg>記録を画像にする</button></div>
+  </div>
+  <div class="wrap" style="padding-bottom:44px">
+   <h2 class="shead bl">公式の予約サイト</h2>
+   <div class="grid3">
+    <a class="svc" href="https://ticket.expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>入場チケット<br>購入・来場日時予約</b><span class="en">Ticket</span></div><div class="r p-blue"><svg class="i"><use href="#i-ticket"/></svg><span class="en">TICKET</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
+    <a class="svc" href="https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home" target="_blank" rel="noopener"><div class="l"><b>シャトルバス<br>予約サイト</b><span class="en">Shuttle Bus Reservation</span></div><div class="r p-pink"><svg class="i"><use href="#i-bus"/></svg><span class="en">SHUTTLE BUS</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
+    <a class="svc" href="https://expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>公式サイト<br>アクセス・駐車場</b><span class="en">Official Website</span></div><div class="r p-green"><svg class="i"><use href="#i-globe"/></svg><span class="en">OFFICIAL</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
+   </div>
+  </div>
+ </section>
+
+ <section id="v-tickets" hidden>
+  <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>入場チケット</h2><p id="tsum"></p></div></div>
+  <div class="wrap sec">
+   <div style="max-width:460px;margin:0 auto 24px"><button class="cta" id="buy">チケットを購入・記録する<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-right"/></svg></span></button><p class="muted" style="text-align:center;margin:8px 0 0">公式サイトで購入したあと、購入完了メールを貼り付けるだけでIDと券種を記録できます</p></div>
+   <div class="grid3" id="stubs"></div>
+   <h2 class="shead bl" style="margin-top:40px">費用まとめ</h2>
+   <div class="card" id="cost" style="max-width:720px;margin:0 auto"></div>
+   <details class="acc" style="margin-top:28px"><summary>入場チケットの種類・価格<svg class="i"><use href="#i-down"/></svg></summary><div class="in">
+    <div id="ptb"></div>
+    <p class="muted">前売：2026年3月19日〜2027年3月18日／会期中：2027年3月19日〜9月26日。年齢は2027年4月1日時点（3月中の入場は2026年4月1日時点）。3歳以下はチケットなしで入場できます。</p>
+   </div></details>
+  </div>
+ </section>
+
+ <section id="v-visits" hidden>
+  <div class="phead"><svg class="rib pr-tl" aria-hidden="true"><use href="#r-lime"/></svg><svg class="rib pr-br" aria-hidden="true"><use href="#r-cyan"/></svg><div class="wrap"><h2>来場日時管理</h2><p>日付をタップして追加・編集。入場は 9:30〜14:30 の1時間ごとと 17:00 の7枠で、予約時間以降なら当日いつでも入れます。変更は3回まで。</p></div></div>
+  <div class="wrap sec">
+   <div class="calbox"><div class="calhead"><button class="pill ic" id="cprev" aria-label="前の月"><svg class="i"><use href="#i-left"/></svg></button><b id="cmon">3月<span class="en">2027</span></b><button class="pill ic" id="cnext" aria-label="次の月"><svg class="i"><use href="#i-right"/></svg></button></div>
+   <div class="mchips" id="mchips"></div>
+   <div class="cal" id="cal" tabindex="0" aria-label="2027年3月から9月のカレンダー"></div></div>
+   <div class="legend"><span><i style="background:var(--blueF)"></i>予約済み</span><span><i style="background:var(--pinkF)"></i>未確定</span><span><i style="background:var(--sunbg);border:1px solid #e0a800"></i>夏パス期間 7/1〜8/31</span></div>
+   <div style="text-align:center;margin-top:14px"><button class="pill pl" id="calAll"><svg class="i"><use href="#i-bell"/></svg>すべての来場日をカレンダーに追加</button></div>
+   <h2 class="shead bl" style="margin-top:36px">来場日の一覧</h2>
+   <div class="jl" id="vlist"></div>
+  </div>
+ </section>
+
+ <section id="v-bus" hidden>
+  <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>4駅シャトルバス</h2><p>瀬谷・三ツ境・南町田グランベリーパーク・十日市場の各駅と会場を結ぶ事前予約制のバス。大人200円・小児100円。</p></div></div>
+  <div class="wrap sec">
+   <div class="cols"><div class="card"><div class="fig" id="map"><svg></svg></div><p class="muted" style="margin:6px 0 0">会場の最寄りの4駅から、シャトルバスが出ています（位置関係は概略です）。</p></div><div class="jl" id="blist"></div></div>
+   <p class="muted" style="margin-top:16px">運賃：大人200円・小児100円（1歳以上12歳未満）、障がい者割引 大人100円・小児50円。1歳未満は無料、1歳以上6歳未満は旅客1名につき2名まで無料。</p>
+   <div style="max-width:460px;margin:20px auto 0"><a class="cta blue" href="https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home" target="_blank" rel="noopener">シャトルバス予約サイトへ<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-ext"/></svg></span></a></div>
+  </div>
+ </section>
+ <section id="v-today" hidden>
+  <div class="phead"><svg class="rib pr-tl" aria-hidden="true"><use href="#r-lime"/></svg><svg class="rib pr-br" aria-hidden="true"><use href="#r-cyan"/></svg><div class="wrap"><h2>当日モード</h2><p id="tdsub"></p></div></div>
+  <div class="wrap sec" id="today" style="max-width:640px"></div>
+ </section>
+
+ <section id="v-guide" hidden>
+  <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>使い方</h2><p>公式サイトで行うチケット・来場日時・シャトルバスの手続きを、ここで1か所にまとめて記録・管理します。予約そのものは公式サイトで行います。</p></div></div>
+  <div class="wrap sec">
+   <h2 class="shead bl">3つのステップ</h2>
+   <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <div class="card gstep"><span class="n">1</span><div><h3>チケットをそろえる</h3><p>「チケット」タブの「チケットを購入・記録する」で、買う場所（公式チケットサイト・コンビニ・旅行会社など）を選んで進めます。公式サイトや旅行会社のチケットは、届いたメールを貼り付けるとIDと券種をまとめて記録できます。コンビニのチケットは来場日時の予約付きなので、券種と来場日を入れるだけです。</p></div></div>
+    <div class="card gstep"><span class="n">2</span><div><h3>来場日を決める</h3><p>「来場日時」タブのカレンダーで日付をタップし、入場時間帯と一緒に入場する人を選びます。シャトルバスを使う日は「シャトルバスを使う」をオンに、見たい展示があれば「見たい展示」から選んでおくと、必要な予約がやることに加わります。</p></div></div>
+    <div class="card gstep"><span class="n">3</span><div><h3>やることを順に片づける</h3><p>「ホーム」の「やること」をタップすると、公式サイトを開くボタンと、結果（IDや予約番号）を記録する欄が出ます。「まとめて進める」で上から順に進められます。</p></div></div>
+   </div>
+   <h2 class="shead bl" style="margin-top:40px">画面の見本</h2>
+   <div class="cols" inert>
+    <div class="sample"><div id="g-journey"></div></div>
+    <div class="sample"><div id="g-ticket"></div></div>
+   </div>
+   <div class="card" style="margin:32px auto 0;max-width:760px"><h3 style="color:var(--blue);font-size:20px;margin-bottom:8px">ホーム画面に追加すると便利</h3>
+    <p style="margin:0 0 8px">アプリのようにワンタップで開けて、会場で電波が弱くても当日モードを表示できます。iPhoneでは、しばらく開かなくても記録が消えにくくなります。</p>
+    <ul class="rules"><li><b>iPhone（Safari）</b>：画面下の共有ボタン →「ホーム画面に追加」</li><li><b>Android（Chrome）</b>：右上のメニュー →「ホーム画面に追加」または「アプリをインストール」</li></ul>
+    <button class="cta sm" id="install" hidden style="margin-top:12px">このスマホにインストール<span class="ar"><svg class="i" style="width:16px;height:16px"><use href="#i-phone"/></svg></span></button>
+   </div>
+   <p class="muted" style="text-align:center">見本は説明用で、あなたのデータには入りません。丸い印は左から順に進み、ピンクが次にやる手続きです。</p>
+   <div class="cols" style="margin-top:32px">
+    <div class="card"><h3 style="color:var(--blue);font-size:20px;margin-bottom:8px">データの保存と共有</h3>
+     <p style="margin:0 0 8px">入力した内容は自動で保存されるので、保存ボタンはありません。</p>
+     <ul class="rules"><li>ふだんは、このスマホ（ブラウザ）の中に保存されます。</li><li>画面右上の「共有」で合言葉を作ると、計画を<b>このスマホの中で暗号化してから</b>サーバーに保存します。合言葉を知っている家族・友だちと一緒に見て編集でき、スマホを替えても合言葉を入れれば元に戻せます。合言葉がなければ、サーバーの管理者でも中身は読めません。</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。思い出は「記録を画像にする」で残しておけます。</li></ul>
+     <div class="row" style="margin-top:12px"><button class="pill" data-share><svg class="i"><use href="#i-users"/></svg>共有の設定</button><button class="pill pl" data-record><svg class="i"><use href="#i-image"/></svg>記録を画像にする</button></div>
+
+    </div>
+    <div class="card"><h3 style="color:var(--blue);font-size:20px;margin-bottom:8px">覚えておきたい公式ルール</h3>
+     <ul class="rules"><li>入場時間帯は 9:30・10:30・11:30・12:30・13:30・14:30・17:00 の7枠。予約した時間以降なら当日いつでも入場可</li><li>来場日時の変更は3回まで</li><li>通期パスは同時に4日分、夏パスは3日分まで予約可。夏パスは7/1〜8/31のみ</li><li>夜間券は17時以降の入場</li><li>3歳以下はチケット不要</li><li>シャトルバスは事前予約制。大人200円・小児100円</li></ul>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer><div class="wrap"><p>このツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、このツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
+
+<div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast"><span id="tmsg"></span><button id="tundo">元に戻す</button></div>
+
+<script>
+{
+const OFF={ticket:'https://ticket.expo2027yokohama.or.jp/',bus:'https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home',site:'https://expo2027yokohama.or.jp/'};
+/* 展示・施設一覧（公式発表 2026年11月27日時点・暫定） m: r=予約のみ rq=予約・並び rt=予約・整理券 jp=日により異なる n=予約なし */
+const EXG=[['ヴィレッジ',[['とうきゅうグループ館','rq'],['KT GROUP Mobi+','r'],['NTT EAST館「well」','rq'],['三菱みんなの未来館','rq'],['KAJIMA TREE','n'],['大和ハウスグループ エンドレスハートパーク','n'],['やさしくなりたい。STUDIO','n'],['竹中グループ くるくるく','rq'],['SOTETSU PARK','n'],['シミズ 森のまち','rq']]],
+ ['テーマ営業出店',[['HONEY HARMONY GARDEN','n'],['ORAGA VILLAGE 未来のふるさと','r'],['ヤマザキ「明日の明るい食卓」館','r']]],
+ ['花・緑出展',[['KAWASAKI NATURE LOOP','rt'],['旅するタネと私','r']]],
+ ['主催者展示・日本政府苑・開催自治体ほか',[['園芸文化館「いろはにわ」','rq'],['屋内出展施設「はなめぐり」','rq'],['テーマ館「ねっこ」','rq'],['日本政府苑','jp'],['null⁴（テトラヌル）','rq'],['UR GREEN TABLE','rq'],['つなぐ横浜館','rq']]]];
+const EXM={r:'予約のみ',rq:'予約・並び',rt:'予約・整理券',jp:'日により異なる',n:'予約なし'};
+const exMethod=n=>{for(const [,L] of EXG)for(const [a,m] of L)if(a===n)return m;return 'n'};
+const exNeed=e=>exMethod(e.n)!=='n'&&e.st!=='booked'&&e.st!=='skip';
+const exStat=e=>{const m=exMethod(e.n);return e.st==='booked'?['b-ok','予約済み'+(e.time?' '+e.time:'')]:e.st==='skip'?['b-n','並んで見る']:m==='n'?['b-n','予約なし']:['b-ng','要予約']};
+const START='2027-03-19',END='2027-09-26',PRE_END='2027-03-18';
+const SLOTS=['09:30','10:30','11:30','12:30','13:30','14:30','17:00'];
+const ST=['瀬谷駅','三ツ境駅','南町田グランベリーパーク駅','十日市場駅'];
+const STL=['相鉄本線','相鉄本線','東急田園都市線','JR横浜線'];
+const STC=['#1f4fa3','#1f4fa3','#d6323c','#6bb033'];
+const STP=[[.16,.74],[.62,.8],[.1,.2],[.88,.18]];
+const CATS=['大人','中人','小人'];
+const CATN=['18歳以上','12〜17歳','4〜11歳'];
+const SRC=['公式チケットサイト','コンビニ','旅行会社・その他'];
+const TT={
+ day:{n:'1日券（早割）',jp:'1日券',tag:'早割',en:'One-Day Ticket',p:[4900,3000,1400],max:1,sale:'前売',d:'会期中いつでも1回入場',c:'p-sky',ic:'ticket'},
+ dayreg:{n:'1日券',jp:'1日券',en:'One-Day Ticket',p:[5500,3300,1500],max:1,sale:'会期中',d:'会期中いつでも1回入場（通常価格）',c:'p-blue',ic:'ticket'},
+ night:{n:'夜間券',jp:'夜間券',en:'Night Ticket',p:[3500,1900,900],max:1,slot:'17:00',sale:'会期中',d:'会期中いつでも17時以降1回入場',c:'p-navy',ic:'moon'},
+ season:{n:'通期パス',jp:'通期パス',en:'Season Pass',p:[28000,16000,6500],max:4,sale:'前売・会期中',d:'会期中いつでも何度も入場・同時に4日まで予約',c:'p-green',ic:'leaf'},
+ summer:{n:'夏パス',jp:'夏パス',en:'Summer Pass',p:[12000,7000,3000],max:3,from:'2027-07-01',to:'2027-08-31',sale:'前売・会期中',d:'7/1〜8/31に何度も入場・同時に3日まで予約',c:'p-orange',ic:'sun'},
+ special:{n:'特別割引券',jp:'特別割引券',en:'Special Discount Ticket',p:[2800,1700,800],max:1,sale:'前売・会期中',d:'障がい者手帳等をお持ちの方と同伴者1名',c:'p-pink',ic:'heart'}};
+const AVC=['#0b5cc4','#e0187a','#119a52','#e07812','#22307e','#1b8fd6'];
+const WD='日月火水木金土';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,st='')=>`<svg class="i" ${st?`style="${st}"`:''}><use href="#i-${n}"/></svg>`;
+const AR=n=>`<span class="ar">${ic(n||'right','width:16px;height:16px')}</span>`;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const today=(()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();
+const dd=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+const wdi=s=>new Date(s+'T00:00:00').getDay();
+const wd=s=>WD[wdi(s)];
+const wcls=s=>{const w=wdi(s);return w===6?'sat':w===0?'sun':''};
+const md=s=>s?`${+s.slice(5,7)}/${+s.slice(8,10)}`:'未定';
+const yen=n=>n==null||n===''?'—':'¥'+Number(n).toLocaleString('ja-JP');
+const leg=()=>({st:0,time:'',status:'plan',no:''});
+const shown=new Set();const maskId=t=>t.length>4?'•'.repeat(Math.max(0,t.length-4))+t.slice(-4):t;
+const tidBtn=(oid,t)=>`<button type="button" class="tidb" data-reveal="${oid}" aria-label="チケットIDを${shown.has(oid)?'隠す':'表示'}">${esc(shown.has(oid)?t:maskId(t))}${ic(shown.has(oid)?'eyeoff':'eye','width:16px;height:16px')}</button>`;
+const idOk=s=>/^\d{10}$/.test(String(s).replace(/[\s-]/g,''));
+
+const SAMPLE=()=>({sample:true,tickets:[
+ {id:'t1',holder:'自分',cat:0,type:'season',price:28000,tid:'0000000001',src:0,linked:true},
+ {id:'t2',holder:'同行者',cat:0,type:'day',price:4900,tid:'0000000002',src:0,linked:true},
+ {id:'t4',holder:'友人',cat:0,type:'night',price:3500,tid:'0000000004',src:0,linked:true},
+ {id:'t5',holder:'父',cat:0,type:'day',price:4900,tid:'',src:3,linked:false}],
+ visits:[
+ {id:'v1',date:'2027-03-19',slot:'09:30',tix:['t1','t2'],kids:0,ex:[{n:'テーマ館「ねっこ」',st:'booked',time:'11:00'},{n:'KAJIMA TREE',st:'want',time:''}],status:'booked',changes:1,mode:'bus',out:{st:0,time:'08:40',status:'booked',no:'B-0417'},back:{st:0,time:'17:30',status:'plan',no:''},note:'午前中に花のエリアから回る'},
+ {id:'v2',date:'2027-05-15',slot:'10:30',tix:['t1'],kids:0,status:'plan',changes:0,mode:'bus',out:{st:2,time:'',status:'plan',no:''},back:{st:2,time:'',status:'plan',no:''},note:''},
+ {id:'v3',date:'2027-08-14',slot:'17:00',tix:['t1','t4'],kids:0,status:'booked',changes:0,mode:'none',out:leg(),back:leg(),note:''}]});
+
+let S;try{S=JSON.parse(localStorage.getItem('gx27')||'null')}catch(e){}
+const fix=x=>{if(x&&x.sample)return null;if(!x||!Array.isArray(x.tickets)||!Array.isArray(x.visits))return null;x.tickets.forEach(t=>{if(t.cat>2)t.cat=2;if(t.sv!==2){t.src=({0:0,3:1}[t.src]??2);t.sv=2}if(!TT[t.type])t.type='day'});x.visits.forEach(v=>{v.ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.n):[];v.kids=+v.kids||0;v.out=v.out||leg();v.back=v.back||leg();if(v.mode!=='bus')v.mode='none'});x.del=x.del&&typeof x.del==='object'?x.del:{};return x};
+S=fix(S)||{tickets:[],visits:[]};
+let undoSnap=null;
+const localSave=()=>{try{localStorage.setItem('gx27',JSON.stringify(S))}catch(e){}};
+const save=()=>{stamp();localSave();if(share){clearTimeout(pushT);pushT=setTimeout(push,1500)}};
+const tk=id=>S.tickets.find(t=>t.id===id);
+const vk=id=>S.visits.find(v=>v.id===id);
+const sorted=()=>[...S.visits].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+const tName=t=>TT[t.type]?.n||'';
+const av=t=>`<span class="av" style="background:${AVC[S.tickets.indexOf(t)%AVC.length]}">${esc([...t.holder][0]||'?')}</span>`;
+
+function warns(v,ignoreId){const w=[];
+ if(!v.date)w.push('来場日を選んでください');else if(v.date<START||v.date>END)w.push('会期（3/19〜9/26）外の日付です');
+ if(!v.tix.length)w.push('入場するチケットを選んでください');
+ for(const id of v.tix){const t=tk(id);if(!t)continue;const T=TT[t.type];
+  if(T.slot&&v.slot!==T.slot)w.push(`${t.holder}さんの夜間券は17:00枠で予約します`);
+  if(T.from&&v.date&&(v.date<T.from||v.date>T.to))w.push(`${t.holder}さんの夏パスは7/1〜8/31のみ使えます`);
+  if(!t.tid&&t.src!==1)w.push(`${t.holder}さんのチケットIDが未登録です（予約にはIDの登録が必要）`);
+  const n=S.visits.filter(x=>x.id!==ignoreId&&x.tix.includes(id)&&x.date>=today).length+1;
+  if(n>T.max)w.push(`${t.holder}さんの${T.n}は同時に${T.max}日分まで予約できます`);}
+ return w}
+function fare(v){let a=0,c=0,da=0,dc=0;for(const id of v.tix){const t=tk(id);if(!t)continue;const sp=t.type==='special';if(t.cat===2)sp?dc++:c++;else sp?da++:a++}
+ return{a,c,da,dc,kids:v.kids||0,pax:a+c+da+dc,yen:a*200+c*100+da*100+dc*50}}
+
+function tasks(){const L=[];
+ for(const t of S.tickets){
+  if(t.src===1){}else if(!t.tid)L.push({k:'tid',ref:t.id,t:'チケットIDを登録',s:`${t.holder}・${tName(t)}`,url:OFF.ticket});
+  else if(!t.linked)L.push({k:'link',ref:t.id,t:'チケットを追加登録',s:`${t.holder}・ID ${t.tid}`,url:OFF.ticket});
+  if(TT[t.type].max===1&&!S.visits.some(v=>v.tix.includes(t.id)))L.push({k:'pick',ref:t.id,t:'来場日時を予約',s:`${t.holder}の${tName(t)}は来場日が未定`,url:OFF.ticket});}
+ for(const v of sorted()){
+  if(v.status!=='booked')L.push({k:'book',ref:v.id,t:'来場日時予約を確定',s:`${md(v.date)}（${v.date?wd(v.date):''}）${v.slot}〜・${v.tix.length}名`,url:OFF.ticket});
+  for(const e of v.ex||[])if(exNeed(e))L.push({k:'ex',ref:v.id,x:e.n,t:`展示を予約：${e.n}`,s:`${md(v.date)}・${EXM[exMethod(e.n)]}`,url:OFF.site});
+  if(v.mode==='bus')for(const d of ['out','back'])if(v[d].status!=='booked')L.push({k:'bus',ref:v.id,d,t:d==='out'?'往路シャトルバスを予約':'復路シャトルバスを予約',s:`${md(v.date)}・${ST[v[d].st]}${d==='out'?'から':'まで'}・${fare(v).pax}名`,url:OFF.bus})}
+ return L}
+const vTasks=v=>tasks().filter(t=>t.ref===v.id||(v.tix.includes(t.ref)&&t.k!=='pick'));
+function steps(v){const tOk=v.tix.length&&v.tix.every(id=>{const t=tk(id);return t&&(t.src===1||t.tid&&t.linked)});
+ const s=[{n:'チケット',ic:'ticket',ok:tOk},{n:'来場日時',ic:'cal',ok:v.status==='booked'}];
+ if(v.mode==='bus')s.push({n:'往路バス',ic:'bus',ok:v.out.status==='booked'},{n:'復路バス',ic:'bus',ok:v.back.status==='booked'});
+ const f=s.find(x=>!x.ok&&!x.na);if(f)f.now=1;return s}
+const trackHTML=v=>`<div class="track" style="grid-template-columns:repeat(${v.mode==='bus'?4:2},minmax(0,1fr))">${steps(v).map(s=>`<div class="st ${s.ok?'ok':s.na?'na':''} ${s.now?'now':''}"><span class="c">${ic(s.ok?'check':s.ic,'width:17px;height:17px')}</span>${esc(s.n)}</div>`).join('')}</div>`;
+function progress(){let tot=0,ok=0;for(const t of S.tickets){tot+=2;ok+=(t.tid?1:0)+(t.tid&&t.linked?1:0)}for(const v of S.visits){tot++;ok+=v.status==='booked'?1:0;if(v.mode==='bus'){tot+=2;ok+=(v.out.status==='booked')+(v.back.status==='booked')}}return{tot,ok}}
+const SHORT=t=>({ex:'展示を予約',tid:'IDを登録',link:'追加登録する',pick:'日時を予約',book:'日時を確定する',bus:t.d==='out'?'往路バスを予約':'復路バスを予約'})[t.k];
+const exChips=v=>(v.ex||[]).length?`<div class="chips">${v.ex.map(e=>{const [c,l]=exStat(e);return `<span class="chip" style="padding-left:10px">${ic('flower','width:16px;height:16px;color:var(--green)')}${esc(e.n)}<span class="bd ${c}" style="padding:0 8px">${esc(l)}</span></span>`}).join('')}</div>`:'';
+const people=v=>v.tix.map(id=>{const t=tk(id);return t?`<span class="chip">${av(t)}${esc(t.holder)}<span class="muted">${esc(tName(t))}</span></span>`:''}).join('')+(v.kids?`<span class="chip" style="padding-left:12px">3歳以下 ${v.kids}名<span class="muted">チケット不要</span></span>`:'');
+
+/* ---------- render ---------- */
+function renderHome(){const n=dd(today,START),L=tasks();
+ const num=n>0?n:today<=END?dd(today,END):0;
+ $('#count').innerHTML=`<small>${n>0?'開催まで<br>あと':today<=END?'閉幕まで<br>あと':'会期は'}</small>${today<=END?String(num).split('').map(d=>`<span class="d">${d}</span>`).join('')+'<b>日</b>':'<b>終了しました</b>'}`;
+ const p=progress(),pc=p.tot?Math.round(p.ok/p.tot*100):0;
+ $('#kpis').innerHTML=`<div class="kpi"><b>${S.tickets.length}</b><span>チケット</span></div><div class="kpi"><b>${S.visits.length}</b><span>来場予定日</span></div><div class="kpi"><b>${pc}<small style="font-size:15px">%</small></b><span>準備の完了度</span></div>`;
+ $('#nb').textContent=L.length||'';$('#nb').hidden=!L.length;
+ const v=sorted().find(x=>x.date>=today);
+ if(!v)$('#pass').innerHTML=S.tickets.length?`<span class="lab">来場予定なし</span><div class="empty"><p>カレンダーから来場日を決めましょう</p><a class="cta" href="#visits">来場日を選ぶ${AR()}</a></div>`:`<span class="lab">はじめに</span><div class="empty"><p style="color:var(--ink);font-weight:700;margin-bottom:14px">まずはチケットをそろえましょう</p><a class="cta" href="#tickets">チケットを登録・購入する${AR()}</a><p style="margin:14px 0 0"><a href="#guide" style="color:var(--blue);font-weight:700">使い方を見る</a></p></div>`;
+ else{const vt=vTasks(v);$('#pass').innerHTML=`<div class="row"><span class="lab">${v.status==='booked'?'来場日時 予約済み':'来場日時 未確定'}</span><span class="muted" style="margin-left:auto">${v.status==='booked'?`変更あと${3-v.changes}回`:''}</span></div>
+ <div class="main"><div class="dte"><b>${md(v.date)}</b><span class="${wcls(v.date)}">${wd(v.date)}曜日</span></div><div><div style="font-size:20px;font-weight:900"><span class="en">${esc(v.slot)}</span> から入場</div><div class="muted">${v.mode==='bus'?`シャトルバス・${esc(ST[v.out.st])}から`:'シャトルバスは使わない'}</div></div></div>
+ <div class="chips">${people(v)}</div><div class="perf"></div>${trackHTML(v)}
+ ${vt.length?`<button class="cta" data-runv="${v.id}">次へ：${esc(SHORT(vt[0]))}${AR()}</button>`:`<div class="note" style="text-align:center;font-weight:700">${ic('check','width:18px;height:18px;vertical-align:-4px')} この日の準備はすべて完了</div>`}
+ <div class="row" style="justify-content:center;margin-top:12px"><a class="pill pl" href="#today">${ic('qr')}当日モード</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
+ $('#tasksub').textContent=L.length?`残り${L.length}件。タップすると手続きの画面が開きます`:S.tickets.length||S.visits.length?'すべて完了しています':'まだ何も登録されていません';
+ $('#runall').hidden=!L.length;
+ const D={tid:'ticket',link:'ticket',pick:'cal',book:'cal',bus:'bus'};
+ $('#tasks').innerHTML=L.length?L.map((t,i)=>`<button class="todo" data-run="${i}"><span class="it ${t.k==='bus'?'bus':''}">${ic(D[t.k])}</span><span><b>${esc(t.t)}</b><span class="muted">${esc(t.s)}</span></span><span class="chev">${ic('right')}</span></button>`).join(''):(S.tickets.length||S.visits.length?`<div class="empty">${ic('check','width:40px;height:40px;color:var(--blue)')}<p>準備はばっちりです</p></div>`:`<div class="empty"><p>チケットや来場日を登録すると、必要な手続きがここに並びます。</p><a class="pill" href="#guide">${ic('book')}使い方を見る</a></div>`);
+ const vs=sorted().filter(v=>v.date>=today);$('#journeys').innerHTML=vs.length?vs.map(v=>journeyHTML(v,false)).join(''):'<div class="card empty">来場日を追加すると、ここに準備の進み具合が表示されます</div>'}
+
+function journeyHTML(v,full){const vt=vTasks(v),f=fare(v);
+ return `<div class="card jc"><div class="dte"><b>${md(v.date)}</b><span class="${v.date?wcls(v.date):''}">${v.date?wd(v.date):''}</span></div><div>
+ <div class="row"><span style="font-size:18px;font-weight:900"><span class="en">${esc(v.slot)}</span> 入場</span><span class="bd ${v.status==='booked'?'b-ok':'b-ng'}">${v.status==='booked'?'予約済み':'未確定'}</span>${v.mode==='bus'?`<span class="fare">${ic('bus','width:14px;height:14px;vertical-align:-2px')} 往復 ${yen(f.yen*2)}</span>`:''}</div>
+ <div class="chips">${people(v)}</div>${exChips(v)}${trackHTML(v)}
+ ${full&&v.note?`<p class="muted" style="margin:0 0 8px">${esc(v.note)}</p>`:''}
+ ${full?warns(v,v.id).filter(x=>!x.includes('未登録')).map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join(''):''}
+ <div class="row" style="margin-top:6px">${vt.length?`<button class="cta sm" data-runv="${v.id}">${esc(SHORT(vt[0]))}${AR()}</button>`:''}<button class="pill" data-ev="${v.id}">${ic('edit')}編集</button><button class="pill pl" data-exv="${v.id}">${ic('flower')}見たい展示</button>${full&&v.date?`<button class="pill pl ic" data-cal="${v.id}" aria-label="カレンダーに追加">${ic('bell')}</button>`:''}${full?`<button class="pill gh ic" data-dv="${v.id}" aria-label="削除">${ic('trash')}</button>`:''}</div></div></div>`}
+
+function renderTickets(){const t=S.tickets,sum=t.reduce((a,x)=>a+(+x.price||0),0);
+ $('#tsum').textContent=t.length?`${t.length}枚・合計 ${yen(sum)}。券種・チケットID・アカウントへの追加登録をまとめて管理します。`:'まだチケットがありません';
+ $('#stubs').innerHTML=t.map(x=>{const T=TT[x.type],vs=S.visits.filter(v=>v.tix.includes(x.id));return `<div class="svc tk"><div class="l">
+ <div class="nm">${av(x)}${esc(x.holder)}</div><div class="muted">${esc(T.n)}・${CATS[x.cat]}・${yen(x.price)}</div>
+ ${x.src===1?`<div class="row"><span class="bd b-ok">${ic('check','width:14px;height:14px')}コンビニ発券・来場日時予約付き</span></div><div class="row">`:`<div class="tid">${x.tid?tidBtn(x.id,x.tid):'<span class="bd b-ng">チケットID 未登録</span>'}${x.tid&&!idOk(x.tid)?' <span class="bd b-ng">10桁か確認</span>':''}</div>
+ <div class="row">${x.linked?`<span class="bd b-ok">${ic('check','width:14px;height:14px')}追加登録済み</span>`:'<span class="bd b-ng">未登録</span>'}`}<span class="muted">${vs.length?'来場 '+vs.map(v=>md(v.date)).join('・'):'来場予定なし'}</span></div>
+ <div class="acts">${x.src!==1&&(!x.tid||!x.linked)?`<button class="cta sm" data-runt="${x.id}">${x.tid?'追加登録':'IDを登録'}${AR()}</button>`:''}<button class="pill" data-et="${x.id}" style="min-height:40px">${ic('edit')}編集</button><button class="pill gh ic" data-dt="${x.id}" aria-label="削除">${ic('trash')}</button></div></div>
+ <div class="stubr st-${x.type}">${x.type==='day'||x.type==='dayreg'?'<svg class="art" viewBox="0 0 120 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H54C42 11 24 18 0 24Z" fill="url(#gG)"/><path d="M120 0H98C107 8 113 12 120 14Z" fill="url(#gO)"/><path d="M120 146C104 152 92 160 88 170H120Z" fill="url(#gP)" opacity=".9"/></svg>':'<svg class="art" viewBox="0 0 120 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 154C34 144 72 160 120 140V170H0Z" fill="#fff" opacity=".22"/><path d="M76 0C88 12 104 18 120 18V0Z" fill="#fff" opacity=".2"/></svg>'}<span class="sten">${T.en}</span><span class="stjp">${T.jp.replace(/[0-9]/g,d=>String.fromCharCode(d.charCodeAt(0)+0xFEE0))}</span><span class="stcat">${CATS[x.cat]}${T.tag?'・'+T.tag:''}</span></div></div>`}).join('')+`<button class="addcard" id="addt">${ic('plus','width:30px;height:30px')}手持ちのチケットを登録<span class="muted">他の販売店・紙チケットなど</span></button>`;
+ $('#ptb').innerHTML=priceTable()}
+
+function renderCal(){let h='';for(let m=3;m<=9;m++){const first=`2027-${pad(m)}-01`,off=wdi(first),dim=new Date(2027,m,0).getDate();
+ h+=`<div class="mon" data-m="${m}"><div class="dg">${[...WD].map(w=>`<span class="w">${w}</span>`).join('')}${'<span></span>'.repeat(off)}`;
+ for(let d=1;d<=dim;d++){const ds=`2027-${pad(m)}-${pad(d)}`,out=ds<START||ds>END,vs=S.visits.filter(v=>v.date===ds),bk=vs.some(v=>v.status==='booked');
+  const cls=vs.length?(bk?'v':'vp'):(ds>='2027-07-01'&&ds<='2027-08-31'?'sum':'');
+  h+=`<button class="dc ${cls}" ${out?'disabled':''} data-day="${ds}" aria-label="${m}月${d}日${vs.length?'（来場予定あり）':''}">${d}</button>`}
+ h+=`</div></div>`}$('#cal').innerHTML=h;requestAnimationFrame(()=>setMon(curM,false));
+ const L=sorted();$('#vlist').innerHTML=L.length?L.map(v=>journeyHTML(v,true)).join(''):'<div class="card empty">カレンダーの日付をタップして来場日を追加しましょう</div>'}
+let curM=3;
+function setMon(m,smooth){curM=Math.max(3,Math.min(9,m));const c=$('#cal'),el=c.querySelector(`.mon[data-m="${curM}"]`);if(el)c.scrollTo({left:el.offsetLeft-c.offsetLeft,behavior:smooth?'smooth':'auto'});monUI()}
+function monUI(){$('#cmon').innerHTML=`${curM}月<span class="en">2027</span>`;$('#cprev').disabled=curM<=3;$('#cnext').disabled=curM>=9;const has=new Set(S.visits.map(v=>+String(v.date).slice(5,7)));$('#mchips').innerHTML=[3,4,5,6,7,8,9].map(m=>`<button type="button" data-mon="${m}" ${m===curM?'aria-current="true"':''} aria-label="${m}月">${m}月${has.has(m)?'<i></i>':''}</button>`).join('')}
+const calGo=dir=>setMon(curM+dir,true);
+{let st=0;$('#cal').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const c=$('#cal'),m=3+Math.round(c.scrollLeft/c.clientWidth);if(m!==curM){curM=m;monUI()}},80)})}
+
+const mapEl=$('#map svg');
+function drawMap(){const W=mapEl.clientWidth,H=mapEl.clientHeight;if(!W)return;const used={has:()=>true};
+ const cx=W*.5,cy=H*.5;let h='';
+ STP.forEach(([px,py],i)=>{const x=px*W,y=py*H,u=used.has(i);h+=`<path d="M${x} ${y} Q${(x+cx)/2} ${y} ${cx} ${cy}" fill="none" stroke="${u?STC[i]:'var(--line)'}" stroke-width="${u?7:3}" stroke-linecap="round" ${u?'':'stroke-dasharray="2 8"'}/>`});
+ const R=Math.max(56,Math.min(W,H)*.17);h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--pale)" stroke="var(--blue)" stroke-width="3"/><text x="${cx}" y="${cy-2}" text-anchor="middle" style="fill:var(--blue);font-size:15px;font-weight:900;stroke:none">会場</text><text x="${cx}" y="${cy+16}" text-anchor="middle" style="font-size:10px;fill:var(--mut);stroke:none">旧上瀬谷通信施設</text>`;
+ STP.forEach(([px,py],i)=>{const x=px*W,y=py*H,u=used.has(i),below=py>.5,nm=ST[i],tx=px<.5?Math.max(8,x-14):Math.min(W-8,x+14),an=px<.5?'start':'end';
+  h+=`<circle cx="${x}" cy="${y}" r="${u?11:8}" fill="var(--card)" stroke="${STC[i]}" stroke-width="${u?5:3}"/><text x="${tx}" y="${below?y+30:y-18}" text-anchor="${an}">${nm}</text><text x="${tx}" y="${below?y+47:y-35}" text-anchor="${an}" style="font-weight:500;font-size:12px;fill:var(--mut)">${STL[i]}</text>`});
+ mapEl.innerHTML=h}
+const mro=new ResizeObserver(drawMap);mro.observe(mapEl);
+
+function renderBus(){const L=sorted().filter(v=>v.mode==='bus');
+ $('#blist').innerHTML=L.length?L.map(v=>{const f=fare(v);return `<div class="card"><div class="row"><span style="font-size:22px;font-weight:900;color:var(--blue)" class="en">${md(v.date)}</span><span class="${wcls(v.date)}" style="font-weight:900">${wd(v.date)}</span><span class="muted">${f.pax}名（大人${f.a+f.da}・小児${f.c+f.dc}${f.kids?`・3歳以下${f.kids}名は無料`:''}）</span><b class="en" style="margin-left:auto">往復 ${yen(f.yen*2)}</b></div>
+ <div class="legs">${['out','back'].map(d=>{const l=v[d],ok=l.status==='booked';return `<div class="leg"><h4>${ic('bus','width:16px;height:16px')}${d==='out'?'往路':'復路'}<span class="bd ${ok?'b-ok':'b-ng'}" style="margin-left:auto">${ok?'予約済み':'未予約'}</span></h4><div style="font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STC[l.st]};margin-right:6px"></span>${d==='out'?esc(ST[l.st])+' → 会場':'会場 → '+esc(ST[l.st])}</div><div class="muted en">${l.time?esc(l.time)+' 発':'時刻未定'}${l.no?' ・ 予約番号 '+esc(l.no):''}</div><div class="row" style="margin-top:8px">${ok?'':`<button class="cta sm" data-runb="${v.id}|${d}">予約する${AR()}</button>`}<button class="pill" data-eb="${v.id}|${d}" style="min-height:40px">${ic('edit')}編集</button></div></div>`}).join('')}</div></div>`}).join(''):'<div class="card empty">シャトルバスを使う来場日はありません。来場日の編集で「シャトルバスを使う」をオンにすると、ここに表示されます。</div>';drawMap()}
+
+function renderGuide(){const real=S;S=SAMPLE();try{$('#g-journey').innerHTML=journeyHTML(S.visits[0],false);renderTickets();$('#g-ticket').innerHTML=$('#stubs').firstElementChild.outerHTML}finally{S=real;renderTickets()}}
+function render(){renderHome();renderTickets();renderCal();renderBus();renderGuide();renderCost();renderToday();renderNotice();const hv=S.visits.some(v=>v.date);document.querySelectorAll('[data-record]').forEach(b=>{b.disabled=!hv;b.title=hv?'':'来場日を追加すると使えます'})}
+
+/* ---------- modal ---------- */
+const ov=$('#ov'),sh=$('#sheet');let lastFocus=null;
+function modal(title,body,foot){lastFocus=document.activeElement;sh.innerHTML=`<div class="sh"><h3>${title}</h3><button class="pill gh ic" data-close aria-label="閉じる">${ic('x')}</button></div>${body}<div class="mfoot">${foot}</div>`;ov.classList.add('on');sh.scrollTop=0;sh.setAttribute('tabindex','-1');setTimeout(()=>sh.focus({preventScroll:true}),30)}
+function close(){ov.classList.remove('on');sh.innerHTML='';lastFocus?.focus?.()}
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+const opt=(arr,sel)=>arr.map((a,i)=>`<option value="${i}" ${+sel===i?'selected':''}>${esc(a)}</option>`).join('');
+const seg=(name,arr,sel)=>`<div class="seg">${arr.map(a=>`<label><input type="radio" name="${name}" value="${a}" ${a===sel?'checked':''}><span>${a}</span></label>`).join('')}</div>`;
+function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
+$('#tundo').onclick=()=>{if(undoSnap){S=undoSnap;undoSnap=null;save();render()}$('#toast').classList.remove('on')};
+const snap=()=>{undoSnap=JSON.parse(JSON.stringify(S))};
+const BTN=(id,txt,cls='cta sm')=>`<button class="${cls}" id="${id}">${txt}${cls.includes('cta')?AR('check'):''}</button>`;
+
+function editTicket(id){const t=id?tk(id):{holder:'',cat:0,type:today<=PRE_END?'day':'dayreg',price:'',tid:'',src:0,linked:false};
+ modal(id?'チケットを編集':'手持ちのチケットを登録',`<label class="f" for="f-h">名義（呼び名）</label><input id="f-h" value="${esc(t.holder)}" placeholder="例：自分、母">
+ <label class="f">券種</label><div class="seg">${Object.entries(TT).map(([k,T])=>`<label><input type="radio" name="ty" value="${k}" ${t.type===k?'checked':''}><span>${T.n}</span></label>`).join('')}</div><p class="muted" id="f-d" style="margin:6px 0 0"></p>
+ <label class="f">区分</label><div class="seg">${CATS.map((c,i)=>`<label><input type="radio" name="cat" value="${i}" ${t.cat===i?'checked':''}><span>${c}<small style="font-size:12px;opacity:.75;margin-left:4px">${CATN[i]}</small></span></label>`).join('')}</div>
+ <p style="margin:10px 0 0;font-weight:700">価格 <span class="en" id="f-p" style="color:var(--blue);font-size:20px"></span></p><label class="f" for="f-s">購入先</label><select id="f-s">${opt(SRC,t.src)}</select>
+ <label class="f" for="f-id">チケットID（10桁）</label><input id="f-id" value="${esc(t.tid)}" inputmode="numeric" placeholder="購入完了メール・書面に記載" autocomplete="off"><p class="muted" id="f-iw" style="margin:4px 0 0"></p>
+ <label class="cb"><input type="checkbox" id="f-l" ${t.linked?'checked':''}>公式サイトのマイチケットに追加登録済み</label>`,`<button class="pill" data-close>キャンセル</button>${BTN('f-ok','保存')}`);
+ const ty=()=>sh.querySelector('[name=ty]:checked').value,ca=()=>+sh.querySelector('[name=cat]:checked').value;
+ const sync=()=>{const T=TT[ty()];$('#f-d').textContent=`${T.sale}販売・${T.d}`;const v=$('#f-id').value.trim();$('#f-iw').textContent=v&&!idOk(v)?'チケットIDは10桁の数字です。もう一度確認してください':''};
+ const auto=()=>{$('#f-p').textContent=yen(TT[ty()].p[ca()]);sync()};
+ sh.querySelectorAll('[name=ty],[name=cat]').forEach(r=>r.onchange=auto);$('#f-id').oninput=sync;auto();
+ const fv=()=>{$('#f-ok').disabled=!$('#f-h').value.trim()};$('#f-h').addEventListener('input',fv);fv();
+ $('#f-ok').onclick=()=>{const h=$('#f-h').value.trim();if(!h){$('#f-h').focus();return}snap();
+  const n={holder:h,type:ty(),cat:ca(),price:TT[ty()].p[ca()],src:+$('#f-s').value,tid:$('#f-id').value.trim(),linked:$('#f-l').checked};
+  if(id)Object.assign(t,n);else S.tickets.push({id:uid(),...n});save();render();close();toast(id?'チケットを更新しました':'チケットを登録しました',true)}}
+
+function editVisit(id,preDate){const v=id?vk(id):{date:preDate||'',slot:'09:30',tix:[],kids:0,status:'plan',changes:0,mode:'none',out:leg(),back:leg(),note:''};
+ modal(id?'来場日を編集':'来場日を追加',`<label class="f">来場日（会期 3/19〜9/26）</label>${dateHTML('v-d',v.date)}
+ <label class="f">入場時間帯（この時間以降いつでも入場可）</label>${seg('slot',SLOTS,v.slot)}
+ <label class="f">一緒に入場する人</label>${S.tickets.map(t=>`<label class="cb"><input type="checkbox" value="${t.id}" class="v-t" ${v.tix.includes(t.id)?'checked':''}>${av(t)}<b>${esc(t.holder)}</b><span class="muted">${esc(tName(t))}・${CATS[t.cat]}</span></label>`).join('')||'<p class="muted">先にチケットを登録してください</p>'}
+ <div class="f2"><div><label class="f" for="v-k">3歳以下の同伴（チケット不要）</label><select id="v-k">${[0,1,2,3,4].map(n=>`<option ${v.kids===n?'selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="v-c">これまでの変更回数</label><select id="v-c">${[0,1,2,3].map(n=>`<option ${v.changes===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
+ <label class="f">状態</label><div class="seg"><label><input type="radio" name="vst" value="plan" ${v.status!=='booked'?'checked':''}><span>未確定</span></label><label><input type="radio" name="vst" value="booked" ${v.status==='booked'?'checked':''}><span>公式で予約済み</span></label></div>
+ <label class="f">交通手段</label><label class="sw"><input type="checkbox" id="v-bus" ${v.mode==='bus'?'checked':''}><span class="tg"></span><span>シャトルバスを使う<small>オンにすると往路・復路のバス予約がやることに加わります</small></span></label>
+ <label class="f" for="v-n">メモ</label><input id="v-n" value="${esc(v.note)}" placeholder="回りたいエリアなど">
+ <div id="v-w"></div>`,`<button class="pill" data-close>キャンセル</button>${BTN('v-ok','保存')}`);
+ const cur=()=>({date:getDate('v-d'),slot:sh.querySelector('[name=slot]:checked').value,tix:[...sh.querySelectorAll('.v-t:checked')].map(c=>c.value)});
+ const chk=()=>{const c=cur(),w=warns({...v,...c},id);let h=w.map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join('');
+  if(id&&v.status==='booked'&&(c.date!==v.date||c.slot!==v.slot))h+=v.changes>=3?'<div class="warn">変更は3回までです。この先は来場当日に空き枠があれば当日入場予約のみ可能です。</div>':`<div class="note">予約済みの日時を変えると変更回数が1回増えます（あと${3-v.changes}回）。公式サイトでも変更してください。</div>`;$('#v-w').innerHTML=h;
+  const block=w.filter(x=>!x.includes('未登録')).length>0||(id&&v.status==='booked'&&v.changes>=3&&(c.date!==v.date||c.slot!==v.slot));$('#v-ok').disabled=block};
+ sh.addEventListener('change',chk);bindDate('v-d',chk);
+ $('#v-ok').onclick=()=>{const c=cur();if($('#v-ok').disabled||!c.date)return;snap();
+  let ch=+$('#v-c').value;if(id&&v.status==='booked'&&(c.date!==v.date||c.slot!==v.slot)&&ch===v.changes)ch=Math.min(3,ch+1);
+  const n={...c,kids:+$('#v-k').value,status:sh.querySelector('[name=vst]:checked').value,mode:$('#v-bus').checked?'bus':'none',changes:ch,note:$('#v-n').value.trim()};
+  if(id)Object.assign(v,n);else S.visits.push({id:uid(),out:leg(),back:leg(),...n});save();render();close();toast(id?'来場日を更新しました':'来場日を追加しました',true)}}
+
+function editLeg(vid,d){const v=vk(vid),l=v[d];
+ modal(`${md(v.date)} ${d==='out'?'往路（駅→会場）':'復路（会場→駅）'}`,`<label class="f">${d==='out'?'乗車駅':'降車駅'}</label><div class="seg">${ST.map((s,i)=>`<label><input type="radio" name="bst" value="${i}" ${l.st===i?'checked':''}><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STC[i]};margin-right:6px"></i>${s}</span></label>`).join('')}</div>
+ <div class="f2"><div><label class="f" for="b-t">出発時刻</label><input type="time" id="b-t" value="${esc(l.time)}"></div><div><label class="f" for="b-n">予約番号</label><input id="b-n" value="${esc(l.no)}" autocomplete="off"></div></div>
+ <label class="cb"><input type="checkbox" id="b-x" ${l.status==='booked'?'checked':''}>バス予約サイトで予約済み</label>
+ ${d==='out'?`<div class="note">入場予約は ${esc(v.slot)} から。到着が入場時間より早すぎない便を選ぶと待ち時間が減ります。</div>`:''}`,`<a class="pill" href="${OFF.bus}" target="_blank" rel="noopener">予約サイト${ic('ext','width:16px;height:16px')}</a>${BTN('b-ok','保存')}`);
+ $('#b-ok').onclick=()=>{snap();Object.assign(l,{st:+sh.querySelector('[name=bst]:checked').value,time:$('#b-t').value,status:$('#b-x').checked?'booked':'plan',no:$('#b-n').value.trim()});if(d==='out'&&v.back.status!=='booked'&&!v.back.no)v.back.st=l.st;save();render();close();toast('シャトルバスを更新しました',true)}}
+
+function priceTable(){const rows=[['day','前売'],['dayreg','会期中'],['night','会期中'],['season','前売・会期中'],['summer','前売・会期中'],['special','前売・会期中']];
+ return `<div class="scroll"><table class="ptable"><colgroup><col style="width:25%"><col style="width:37%"><col style="width:14%"><col style="width:24%"></colgroup><thead><tr><th>券種</th><th>内容</th><th>区分</th><th class="r">価格</th></tr></thead><tbody>${rows.map(([k,s])=>CATS.map((c,i)=>`<tr>${i===0?`<td class="g" rowspan="3">${TT[k].jp}<small class="ps">${TT[k].tag?TT[k].tag+'・':''}${s}</small></td><td rowspan="3" class="dsc">${TT[k].d}</td>`:''}<td class="ct">${c}</td><td class="r">${TT[k].p[i].toLocaleString('ja-JP')}</td></tr>`).join('')).join('')}</tbody></table></div>`}
+const priceCards=priceTable;
+const MONTHS=[3,4,5,6,7,8,9];
+function dateHTML(p,val){const m=val?+val.slice(5,7):0,d=val?+val.slice(8,10):0;return `<div class="f2 dp"><select id="${p}-m" aria-label="月"><option value="">月を選ぶ</option>${MONTHS.map(x=>`<option value="${x}" ${x===m?'selected':''}>${x}月</option>`).join('')}</select><select id="${p}-d" aria-label="日" data-v="${d||''}"></select></div>`}
+function bindDate(p,cb){const ms=$(`#${p}-m`),ds=$(`#${p}-d`);
+ const fill=()=>{const m=+ms.value,cur=+ds.value||+ds.dataset.v||0;ds.dataset.v='';
+  if(!m){ds.innerHTML='<option value="">日</option>';ds.disabled=true;cb&&cb();return}
+  ds.disabled=false;const n=new Date(2027,m,0).getDate();let h='<option value="">日を選ぶ</option>';
+  for(let d=1;d<=n;d++){const s=`2027-${pad(m)}-${pad(d)}`;if(s<START||s>END)continue;h+=`<option value="${d}" ${d===cur?'selected':''}>${d}日（${wd(s)}）</option>`}
+  ds.innerHTML=h;cb&&cb()};
+ ms.onchange=fill;ds.onchange=()=>cb&&cb();fill()}
+const getDate=p=>{const m=+$(`#${p}-m`)?.value,d=+$(`#${p}-d`)?.value;return m&&d?`2027-${pad(m)}-${pad(d)}`:''};
+function parseMail(t){t=String(t).replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));const out=[],seen=new Set(),pre=today<=PRE_END;
+ for(const m of t.matchAll(/(?<![\d-])(\d{10})(?![\d-])/g)){const id=m[1];if(seen.has(id))continue;seen.add(id);
+  const before=t.slice(Math.max(0,m.index-160),m.index);let type=null,tp=-1;
+  for(const [re,k] of [[/通期/g,'season'],[/夏パス/g,'summer'],[/夜間/g,'night'],[/特別割引/g,'special'],[/早割/g,'day'],[/[1１一]日券/g,pre?'day':'dayreg']])for(const x of before.matchAll(re))if(x.index>tp||(x.index>=tp-4&&k==='day'&&type==='dayreg')){tp=x.index;type=k}
+  let cat=0,best=-1;['大人','中人','小人'].forEach((c,i)=>{const p=before.lastIndexOf(c);if(p>best){best=p;cat=i}});
+  out.push({type:type||(pre?'day':'dayreg'),cat,tid:id,holder:'',guess:!type})}
+ return out}
+const BUYSRC=[
+ {k:0,n:'公式チケットサイト',d:'スマホ・パソコンで購入。購入と同時に来場日時も予約できます',ic:'ticket',c:'p-blue'},
+ {k:1,n:'コンビニ',d:'セブン-イレブン・ローソン・ファミリーマート。来場日時予約付きのチケットで、オンラインの予約手続きは不要です',ic:'qr',c:'p-green'},
+ {k:2,n:'旅行会社・その他',d:'JTB・HISなど。届いたチケットIDを公式サイトで追加登録してから、来場日時を予約します',ic:'globe',c:'p-pink'}];
+function buy(){let step=0,src=0,rows=[],withDate=false,dt='',slot='09:30';const pre=today<=PRE_END;
+ const def=()=>({type:pre?'day':'dayreg',cat:0,tid:'',holder:''});
+ const rowHTML=(r,i)=>`<div class="brow" data-i="${i}"><div class="f2"><select aria-label="${i+1}枚目の券種" data-f="type">${Object.entries(TT).map(([k,T])=>`<option value="${k}" ${r.type===k?'selected':''}>${T.n}</option>`).join('')}</select><select aria-label="${i+1}枚目の区分" data-f="cat">${CATS.map((c,j)=>`<option value="${j}" ${r.cat===j?'selected':''}>${c}</option>`).join('')}</select></div><div class="f2" style="margin-top:6px"><input data-f="holder" value="${esc(r.holder)}" placeholder="名義（同行者${i+1}）" aria-label="${i+1}枚目の名義">${src===1?`<span class="muted" style="align-self:center">${yen(TT[r.type].p[r.cat])}</span>`:`<input data-f="tid" value="${esc(r.tid)}" inputmode="numeric" placeholder="チケットID（10桁）" aria-label="${i+1}枚目のチケットID" autocomplete="off">`}</div><button type="button" class="pill gh ic bx" data-rm="${i}" aria-label="${i+1}枚目を削除">${ic('x')}</button></div>`;
+ const sync=()=>{sh.querySelectorAll('.brow').forEach(el=>{const r=rows[+el.dataset.i];el.querySelectorAll('[data-f]').forEach(f=>{const k=f.dataset.f;r[k]=k==='cat'?+f.value:f.value.trim()})});if($('#w-d-m'))dt=getDate('w-d');const sl=sh.querySelector('[name=wslot]:checked');if(sl)slot=sl.value;const wd_=$('#w-wd');if(wd_)withDate=wd_.checked};
+ const draw=()=>{
+  if(step===0){modal('チケットを購入・記録する',`<p style="margin:4px 0 12px;font-weight:700">どこで購入しますか？</p>${BUYSRC.map(b=>`<button type="button" class="srcbtn" data-src="${b.k}"><span class="it ${b.c}" style="color:#fff">${ic(b.ic)}</span><span><b>${b.n}</b><span class="muted">${b.d}</span></span><span class="chev">${ic('right')}</span></button>`).join('')}<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--blue);min-height:36px">券種と価格を確認する</summary><div style="margin-top:6px">${priceTable()}</div></details>`,`<button class="pill" data-close>閉じる</button>`);
+   sh.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{src=+b.dataset.src;rows=[];withDate=src===1;step=1;if(src===1)rows=[def()];draw()});return}
+  if(step===1&&src!==1){const off=src===0;
+   modal(off?'公式チケットサイトで購入':'旅行会社・その他で購入',`<div class="steps"><i class="on"></i><i></i></div>
+   ${off?`<div class="stp" style="margin-top:0"><p><span class="num">1</span>トップの「チケットを購入する」へ</p><p><span class="num">2</span>「来場日時を指定して購入する」なら、来場日時の予約も一緒に済みます</p><p><span class="num">3</span>券種・枚数を選んでカートへ → ログイン（またはアカウント登録）</p><p style="margin:0"><span class="num">4</span>支払い（クレジットカード一括・コンビニ払い）→ 購入完了メールを受け取る</p></div>
+   <div style="margin-top:14px"><a class="cta" href="${OFF.ticket}" target="_blank" rel="noopener">公式チケットサイトで購入する${AR('ext')}</a></div>`
+   :`<div class="stp" style="margin-top:0"><p><span class="num">1</span>旅行会社などで購入し、チケットID（10桁）が書かれたメール・書面を受け取る</p><p><span class="num">2</span>公式チケットサイトでアカウント登録・ログイン</p><p style="margin:0"><span class="num">3</span>マイチケットの「チケットの追加登録」でIDを登録 → 来場日時を予約</p></div>
+   <div style="margin-top:14px"><a class="cta" href="${OFF.ticket}" target="_blank" rel="noopener">公式チケットサイトを開く${AR('ext')}</a></div>`}
+   <p class="muted" style="margin:8px 0 0">${pre?'いまは前売期間（2027年3月18日まで）で、1日券は早割価格です。':'いまは会期中販売の期間です。'}3歳以下はチケット不要です。</p>`,`<button class="pill" id="w-b">戻る</button>${BTN('w-n',off?'購入した・記録する':'IDが届いた・記録する','cta sm')}`);
+   $('#w-b').onclick=()=>{step=0;draw()};$('#w-n').onclick=()=>{step=2;draw()};return}
+  // record step
+  const kon=src===1;
+  modal(kon?'コンビニで買ったチケット':'購入したチケットを記録',`<div class="steps"><i class="on"></i><i class="on"></i></div>
+   ${kon?`<p style="margin:0 0 4px">コンビニのチケットは来場日時の予約付きです。発券したチケットに書かれた来場日・入場時間と、券種を入れてください。</p>`
+   :`<p style="font-weight:900;margin:0">${src===0?'購入完了メール':'届いたメール'}を貼り付けると、チケットIDと券種を読み取ります</p>
+   <textarea id="w-mail" rows="3" placeholder="メールの本文をまるごとコピーして、ここに貼り付け" style="margin-top:8px"></textarea>
+   <div class="row" style="margin-top:8px"><button class="pill" id="w-read">${ic('check')}読み取る</button></div>`}
+   <p class="muted" id="w-msg" style="margin:8px 0 0"></p>
+   <div id="w-rows">${rows.map(rowHTML).join('')}</div>
+   <div class="row" style="margin-top:10px"><button class="pill pl" id="w-add">${ic('plus')}1枚追加</button></div>
+   ${src===0?`<label class="sw" style="margin-top:14px"><input type="checkbox" id="w-wd" ${withDate?'checked':''}><span class="tg"></span><span>購入時に来場日時も予約した<small>「来場日時を指定して購入する」を選んだ場合</small></span></label>`:''}
+   <div id="w-date" ${withDate?'':'hidden'}><label class="f">来場日</label>${dateHTML('w-d',dt)}<label class="f">入場時間帯</label>${seg('wslot',SLOTS,slot)}</div>
+   ${src===2?`<label class="cb" style="margin-top:12px"><input type="checkbox" id="w-l">マイチケットへの追加登録まで済ませた</label>`:''}`,`<button class="pill" id="w-b">戻る</button>${BTN('w-ok','登録する')}`);
+  const msg=$('#w-msg'),ok=$('#w-ok');
+  const valid=()=>{sync();const n=rows.length,needD=withDate&&!dt;ok.disabled=!n||needD;ok.firstChild.textContent=n?`${n}枚を登録`:'登録する';msg.textContent=!n?(kon?'「1枚追加」で券種を入れてください':'メールを貼り付けて「読み取る」か、「1枚追加」を押してください'):needD?'来場日を選んでください':''};
+  bindDate('w-d',valid);
+  $('#w-read')&&($('#w-read').onclick=()=>{sync();const found=parseMail($('#w-mail').value);const have=new Set(rows.map(r=>r.tid));const add=found.filter(r=>!have.has(r.tid));if(!found.length){msg.textContent='10桁のチケットIDが見つかりませんでした。「1枚追加」から入力できます';return}rows.push(...add);const g=add.filter(r=>r.guess).length;draw();$('#w-msg').textContent=`${add.length}枚を読み取りました。${g?`券種がわからなかった${g}枚は「${TT[pre?'day':'dayreg'].n}」にしています。`:''}券種・区分・名義を確認してください`});
+  $('#w-add').onclick=()=>{sync();rows.push(def());draw()};
+  sh.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sync();rows.splice(+b.dataset.rm,1);draw()});
+  sh.querySelectorAll('.brow select').forEach(s=>s.onchange=()=>{sync();draw()});
+  sh.querySelectorAll('.brow input').forEach(s=>s.oninput=valid);
+  $('#w-wd')&&($('#w-wd').onchange=()=>{sync();$('#w-date').hidden=!withDate;valid()});
+  sh.querySelectorAll('[name=wslot]').forEach(r=>r.onchange=valid);
+  $('#w-b').onclick=()=>{sync();step=src===1?0:1;draw()};
+  ok.onclick=()=>{sync();if(ok.disabled)return;const bad=rows.filter(r=>r.tid&&!idOk(r.tid)).length;snap();const lk=src===0||src===1||!!$('#w-l')?.checked;const ids=[];
+   rows.forEach(r=>{const id=uid();ids.push(id);S.tickets.push({id,holder:r.holder||`同行者${S.tickets.length+1}`,type:r.type,cat:r.cat,price:TT[r.type].p[r.cat],tid:src===1?'':r.tid,src,linked:lk})});
+   if(withDate&&dt){const ex=S.visits.find(v=>v.date===dt&&v.slot===slot);if(ex){ex.tix.push(...ids);ex.status='booked'}else S.visits.push({id:uid(),date:dt,slot,tix:ids,kids:0,status:'booked',changes:0,mode:'none',out:leg(),back:leg(),note:src===1?'コンビニで購入（来場日時予約付き）':''})}
+   save();render();close();toast(`${rows.length}枚のチケットを登録しました${bad?'（10桁でないIDがあります）':''}`,true)};
+  valid()};
+ draw()}
+function runTasks(L,start){let i=start||0;if(!L.length)return;
+ const draw=()=>{if(i>=L.length){close();render();toast('手続きの記録が終わりました');return}const t=L[i];let f='';
+  if(t.k==='tid')f=`<label class="f" for="r-v" style="margin-top:0">チケットID（10桁）</label><input id="r-v" inputmode="numeric" autocomplete="off" placeholder="購入完了メール・書面に記載">`;
+  if(t.k==='link')f=`<p style="font-weight:500;margin:0 0 6px">マイチケットの「チケットの追加登録」から10桁のIDを入力します。</p><label class="cb"><input type="checkbox" id="r-v">追加登録できた</label>`;
+  if(t.k==='pick')f=`<label class="f" style="margin-top:0">来場日</label>${dateHTML('r-d','')}<label class="f">時間帯</label>${seg('rs',SLOTS,tk(t.ref).type==='night'?'17:00':'09:30')}<label class="cb"><input type="checkbox" id="r-v" checked>公式で予約できた</label>`;
+  if(t.k==='book'){const v=vk(t.ref);f=`<label class="f" style="margin-top:0">予約できた時間帯</label>${seg('rs',SLOTS,v.slot)}<p class="muted">希望の枠が埋まっていたら、取れた枠を選んでください。</p>`}
+  if(t.k==='ex'){const m=exMethod(t.x);f=`<p style="font-weight:500;margin:0 0 6px">観覧方法：${EXM[m]}。予約の受付方法は公式サイトで発表されます。</p>${m==='rq'||m==='rt'?`<div class="seg"><label><input type="radio" name="exs" value="booked" checked><span>予約できた</span></label><label><input type="radio" name="exs" value="skip"><span>予約せず並ぶ</span></label></div>`:''}<label class="f" for="r-t">予約した時間（任意）</label><input type="time" id="r-t">`}
+  if(t.k==='bus'){const v=vk(t.ref);f=`<p style="font-weight:500;margin:0">${esc(ST[v[t.d].st])}・${fare(v).pax}名・${t.d==='out'?`入場 ${esc(v.slot)} に合わせて`:'帰りの便'}</p><div class="f2"><div><label class="f" for="r-t">出発時刻</label><input type="time" id="r-t"></div><div><label class="f" for="r-v">予約番号</label><input id="r-v" autocomplete="off"></div></div>`}
+  modal(L.length>1?'まとめて進める':'手続きを進める',`${L.length>1?`<div class="steps">${L.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><p class="muted en" style="margin:0">${i+1} / ${L.length}</p>`:''}<h3 style="font-size:24px;margin:6px 0 2px">${esc(t.t)}</h3><p class="muted" style="margin:0 0 6px">${esc(t.s)}</p>
+  <div class="stp"><p><span class="num">1</span>公式サイトで手続きする</p><a class="cta" href="${t.url}" target="_blank" rel="noopener">${t.k==='bus'?'シャトルバス予約サイト':t.k==='ex'?'公式サイト':'公式チケットサイト'}を開く${AR('ext')}</a></div>
+  <div class="stp"><p><span class="num">2</span>結果をここに記録する</p>${f}</div>`,`<button class="pill" id="r-skip">${L.length>1?'スキップ':'あとで'}</button>${BTN('r-ok',L.length>1&&i<L.length-1?'記録して次へ':'記録する')}`);
+  const rv=()=>{const o=$('#r-ok');if(t.k==='tid')o.disabled=!$('#r-v').value.trim();if(t.k==='pick')o.disabled=!getDate('r-d')};
+  if(t.k==='pick')bindDate('r-d',rv);if(t.k==='tid')$('#r-v').oninput=rv;rv();
+  $('#r-skip').onclick=()=>{i++;if(L.length===1)close();else draw()};
+  $('#r-ok').onclick=()=>{const g=n=>sh.querySelector(`[name=${n}]:checked`)?.value;
+   if(t.k==='tid'){const x=$('#r-v').value.trim();if(!x){$('#r-v').focus();return}snap();tk(t.ref).tid=x}
+   else if(t.k==='link'){if(!$('#r-v').checked){i++;return draw()}snap();tk(t.ref).linked=true}
+   else if(t.k==='pick'){const d=getDate('r-d');if(!d)return;snap();const s=g('rs'),ex=S.visits.find(v=>v.date===d&&v.slot===s);if(ex)ex.tix.push(t.ref);else S.visits.push({id:uid(),date:d,slot:s,tix:[t.ref],kids:0,status:$('#r-v').checked?'booked':'plan',changes:0,mode:'none',out:leg(),back:leg(),note:''})}
+   else if(t.k==='book'){snap();const v=vk(t.ref);v.slot=g('rs');v.status='booked'}
+   else if(t.k==='ex'){snap();const e=(vk(t.ref).ex||[]).find(x=>x.n===t.x);if(e){e.st=g('exs')||'booked';e.time=$('#r-t').value}}
+   else if(t.k==='bus'){snap();const l=vk(t.ref)[t.d];l.time=$('#r-t').value;l.no=$('#r-v').value.trim();l.status='booked'}
+   save();render();i++;draw()}};
+ draw()}
+
+/* ---------- 共有（合言葉・エンドツーエンド暗号化） ----------
+ 合言葉 = 部屋ID（8文字）＋ 鍵（12文字）。サーバーに送るのは部屋IDと暗号文だけで、鍵はこのブラウザの外に出ない。
+ 中身は 鍵 → PBKDF2(SHA-256, 20万回) → AES-GCM(256bit) で暗号化する。 */
+const API='/api/plan',ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let share=null;try{share=JSON.parse(localStorage.getItem('gx27share')||'null');if(share&&!share.sec)share=null}catch(e){}
+let shadow=new Map(),pushT=0,syncState='',lastSync=0,pushing=false,again=false,keyCache=null;
+const itemKey=x=>{const {u,...r}=x;return JSON.stringify(r)};
+function shadowInit(){shadow=new Map([...S.tickets,...S.visits].map(x=>[x.id,itemKey(x)]))}
+function stamp(){const now=Date.now();S.del=S.del||{};const cur=new Map();for(const x of [...S.tickets,...S.visits]){const k=itemKey(x);if(shadow.get(x.id)!==k)x.u=now;cur.set(x.id,k)}for(const id of shadow.keys())if(!cur.has(id))S.del[id]=now;shadow=cur}
+function merge(a,b){const del={...(a.del||{})};for(const [k,t] of Object.entries(b.del||{}))del[k]=Math.max(del[k]||0,+t||0);
+ const mg=(x,y)=>{const m=new Map();for(const i of x||[])m.set(i.id,i);for(const i of y||[]){const o=m.get(i.id);if(!o||(i.u||0)>(o.u||0))m.set(i.id,i)}return [...m.values()].filter(i=>!(del[i.id]>=(i.u||0)))};
+ return fix(JSON.parse(JSON.stringify({tickets:mg(a.tickets,b.tickets),visits:mg(a.visits,b.visits),del})))}
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+const fullCode=()=>share.id+share.sec;
+const shareURL=()=>`${location.origin}${location.pathname}#plan-${fullCode()}`;
+const payload=()=>({tickets:S.tickets,visits:S.visits,del:S.del||{}});
+function randSec(n){const out=[];while(out.length<n)for(const b of crypto.getRandomValues(new Uint8Array(32)))if(b<248&&out.length<n)out.push(ALPH[b%31]);return out.join('')}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(id,sec){const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(sec),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('gx27-share-key'),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function keyFor(id,sec){if(!keyCache||keyCache.sec!==sec)keyCache={sec,k:await deriveKey(id,sec)};return keyCache.k}
+async function enc(obj,id,sec){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(id,sec),new TextEncoder().encode(JSON.stringify(obj)));return{v:1,iv:b64(iv),ct:b64(new Uint8Array(ct))}}
+async function dec(d,id,sec){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},await keyFor(id,sec),ub64(d.ct));return JSON.parse(new TextDecoder().decode(pt))}
+function setShare(x){share=x;try{x?localStorage.setItem('gx27share',JSON.stringify(x)):localStorage.removeItem('gx27share')}catch(e){}shareUI()}
+async function tokenOf(sec){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gx27-auth:'+sec));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function api(method,path,body,sec){const h={'content-type':'application/json'};if(sec)h['x-plan-token']=await tokenOf(sec);const r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}return{status:r.status,j}}
+function setSync(st){syncState=st;if(st==='ok')lastSync=Date.now();shareUI()}
+function adopt(data,ver){S=merge(S,data);shadowInit();setShare({...share,ver});localSave();render();route()}
+async function push(){if(!share)return;if(pushing){again=true;return}pushing=true;setSync('busy');
+ try{const put=async()=>api('PUT','/'+share.id,{data:await enc(payload(),share.id,share.sec),ver:share.ver},share.sec);let {status,j}=await put();
+  if(status===409){adopt(await dec(j.data,share.id,share.sec),j.ver);({status,j}=await put())}
+  if(status===200){setShare({...share,ver:j.ver});setSync('ok')}else if(status===410)expiredShare();else setSync(status===404?'gone':'err')}
+ catch(e){setSync(e&&e.name==='OperationError'?'key':'off')}
+ pushing=false;if(again){again=false;push()}}
+async function pull(){if(!share||pushing)return;
+ try{const {status,j}=await api('GET','/'+share.id,null,share.sec);
+  if(status===200){if(j.ver!==share.ver){const remote=await dec(j.data,share.id,share.sec);adopt(remote,j.ver);const rs=JSON.stringify({tickets:remote.tickets,visits:remote.visits,del:remote.del||{}});if(JSON.stringify(payload())!==rs)push();else setSync('ok')}else setSync('ok')}
+  else if(status===410)expiredShare();else setSync(status===404?'gone':'err')}
+ catch(e){setSync(e&&e.name==='OperationError'?'key':'off')}}
+function expiredShare(){setShare(null);toast('共有の期間（2027年12月31日まで）が終わりました')}
+setInterval(()=>{if(share&&document.visibilityState==='visible')pull()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+addEventListener('online',()=>{if(share)push()});
+const syncText=()=>({ok:`同期済み ${lastSync?new Date(lastSync).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''}`,busy:'同期中…',off:'オフライン（つながったら自動で同期）',err:'同期できませんでした。しばらくして自動でやり直します',gone:'この合言葉の計画が見つかりません',key:'合言葉が一致しないため読めません'})[syncState]||'';
+function shareUI(){$('#shareLbl').innerHTML=share?'共有中<i class="shdot"></i>':'共有';const el=$('#syncline');if(el)el.textContent=syncText()}
+
+function openShare(){
+ if(!share){modal('家族・友だちと共有',`<p style="margin:6px 0 10px">合言葉を作ると、この計画を<b>暗号化して</b>サーバーに保存し、合言葉を知っている人と一緒に見て・編集できます。スマホを替えたりデータが消えたりしても、合言葉を入れれば元に戻せます。</p>
+  <ul class="rules muted" style="font-size:14px"><li>中身はこのスマホの中で暗号化してから送ります。合言葉がなければ、サーバーの管理者でも読めません</li><li>合言葉をなくすと誰にも復元できません。家族・友だち以外には教えないでください</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます</li></ul>
+  <div style="margin-top:14px"><button class="cta" id="sh-new">合言葉を作って共有をはじめる${AR('users')}</button></div>
+  <div class="or">合言葉をもらった人</div>
+  <p style="margin:4px 0 0;text-align:center"><b>共有リンクを開くだけ</b>で参加できます</p>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--blue);min-height:36px;text-align:center">リンクが開けないときは</summary>
+  <label class="f" for="sh-code" style="margin-top:6px">合言葉を貼り付け（20文字）</label><div class="row" style="flex-wrap:nowrap"><input id="sh-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN-PQRS-TUVW"><button class="pill" id="sh-join" style="flex:none">参加する</button></div></details>`,`<button class="pill" data-close>閉じる</button>`);
+  if(!S.tickets.length&&!S.visits.length){$('#sh-new').disabled=true;$('#sh-new').insertAdjacentHTML('afterend','<p class="muted" style="text-align:center;margin:8px 0 0">チケットか来場日を登録すると、共有をはじめられます</p>')}
+  $('#sh-new').onclick=createShare;$('#sh-join').onclick=()=>joinCode(normCode($('#sh-code').value));const jv=()=>{$('#sh-join').disabled=normCode($('#sh-code').value).length!==20};$('#sh-code').oninput=jv;jv();return}
+ const url=shareURL(),msg=`GREEN×EXPO 2027 の来場計画を共有します。\n合言葉：${fmtCode(fullCode())}\n${url}`;
+ modal('共有中',`<p class="muted" style="margin:6px 0 0">この合言葉を家族・友だちに送ってください</p><div class="code">${fmtCode(fullCode())}</div>
+  <div class="row" style="justify-content:center"><button class="pill" id="sh-copy">${ic('copy')}リンクをコピー</button><a class="pill pl" href="https://line.me/R/msg/text/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINEで送る</a></div>
+  <p style="text-align:center;margin:14px 0 0;font-weight:700"><span id="syncline">${esc(syncText())}</span> <button class="pill gh ic" id="sh-sync" aria-label="今すぐ同期">${ic('sync')}</button></p>
+  <ul class="rules muted" style="font-size:14px;margin-top:10px"><li>中身は暗号化して保存しています。合言葉がないと誰にも読めません</li><li>誰かが編集すると、ほかの人の画面にも自動で反映されます</li><li>共有データは2027年12月31日にすべて自動で削除されます</li></ul>`,`<button class="pill gh" id="sh-leave">このスマホでの共有をやめる</button><button class="pill" data-close>閉じる</button>`);
+ $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('合言葉とリンクをコピーしました')}catch(e){toast('コピーできませんでした')}};
+ $('#sh-sync').onclick=()=>{push()};
+ $('#sh-leave').onclick=()=>{setShare(null);close();toast('このスマホでの共有をやめました（記録はこのスマホに残ります）')}}
+async function createShare(){const b=$('#sh-new');if(!S.tickets.length&&!S.visits.length)return;b.disabled=true;
+ try{if(!crypto.subtle)throw new Error('nosubtle');stamp();const sec=randSec(12);
+  const {status,j}=await api('POST','',{data:await enc(payload(),'',sec)},sec);
+  if(status!==201){toast(status===410?'共有の受け付けは終了しました':'共有を始められませんでした');b.disabled=false;return}
+  setShare({id:j.id,sec,ver:j.ver});setSync('ok');localSave();openShare()}
+ catch(e){toast(e&&e.message==='nosubtle'?'このブラウザでは暗号化が使えません（https のサイトで開いてください）':'共有サーバーにつながりません（公開したサイトで使えます）')}b.disabled=false}
+async function joinCode(c){if(c.length!==20){toast('合言葉は20文字です');return}const id=c.slice(0,8),sec=c.slice(8);
+ let res;try{res=await api('GET','/'+id,null,sec)}catch(e){toast('共有サーバーにつながりません');return}
+ if(res.status===404){toast('合言葉が正しくないか、計画が見つかりません');return}if(res.status===410){toast('共有の期間は終了しました');return}if(res.status!==200){toast('読み込めませんでした');return}
+ let data;try{data=await dec(res.j.data,id,sec)}catch(e){toast('合言葉が正しくありません');return}
+ const ver=res.j.ver,finish=mode=>{snap();S=mode==='merge'?merge(S,data):fix(JSON.parse(JSON.stringify(data)));shadowInit();setShare({id,sec,ver});localSave();render();route();setSync('ok');if(mode==='merge')push();close();toast('共有の計画に参加しました',true)};
+ if(!S.tickets.length&&!S.visits.length)return finish('replace');
+ modal('この端末の記録をどうしますか',`<p>このスマホにはすでに記録があります。共有の計画に参加するとき、どちらにしますか？</p>`,`<button class="pill" id="jn-rep">共有の計画に置き換える</button><button class="cta sm" id="jn-mer">合わせて参加${AR('check')}</button>`);
+ $('#jn-rep').onclick=()=>finish('replace');$('#jn-mer').onclick=()=>finish('merge')}
+
+/* ---------- カレンダー ---------- */
+const JST=(d,t)=>new Date(`${d}T${t}:00+09:00`);
+const addMin=(t,m)=>{const [h,mi]=t.split(':').map(Number),x=Math.min(23*60+59,h*60+mi+m);return `${pad(x/60|0)}:${pad(x%60)}`};
+const LOC='GREEN×EXPO 2027 会場（横浜市 旧上瀬谷通信施設）';
+function visitEvents(v){const ppl=v.tix.map(id=>tk(id)?.holder).filter(Boolean).join('・')+(v.kids?`・3歳以下${v.kids}名`:'');
+ const E=[{uid:v.id+'-visit',d:v.date,s:v.slot,e:'21:30',t:`GREEN×EXPO 2027 来場（${v.slot}から入場）`,desc:`入場する人：${ppl}\n入場は${v.slot}以降いつでも（最終入場21:00）。\n入場時は公式チケットサイトのマイチケットを表示します。\n${OFF.ticket}`,alarm:'-P1D',loc:LOC}];
+ if(v.mode==='bus')for(const d of ['out','back']){const l=v[d];if(!l.time)continue;
+  E.push({uid:`${v.id}-${d}`,d:v.date,s:l.time,e:addMin(l.time,30),t:d==='out'?`シャトルバス 往路 ${ST[l.st]}→会場`:`シャトルバス 復路 会場→${ST[l.st]}`,desc:`${l.no?'予約番号：'+l.no+'\n':''}${OFF.bus}`,alarm:'-PT30M',loc:d==='out'?ST[l.st]:LOC})}
+ return E}
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const utc=dt=>dt.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function ics(list){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//expo2027-yoyaku//JP','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:Asia/Tokyo','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0900','TZOFFSETTO:+0900','TZNAME:JST','END:STANDARD','END:VTIMEZONE'];
+ const st=utc(new Date());for(const v of list)for(const e of visitEvents(v))L.push('BEGIN:VEVENT',`UID:${e.uid}@expo2027-yoyaku`,`DTSTAMP:${st}`,`DTSTART;TZID=Asia/Tokyo:${e.d.replace(/-/g,'')}T${e.s.replace(':','')}00`,`DTEND;TZID=Asia/Tokyo:${e.d.replace(/-/g,'')}T${e.e.replace(':','')}00`,`SUMMARY:${icsEsc(e.t)}`,`LOCATION:${icsEsc(e.loc)}`,`DESCRIPTION:${icsEsc(e.desc)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(e.t)}`,`TRIGGER:${e.alarm}`,'END:VALARM','END:VEVENT');
+ L.push('END:VCALENDAR');return L.join('\r\n')}
+function downloadFile(name,content,type){try{const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){toast('保存できませんでした');return false}}
+const downloadICS=(list,name)=>{if(downloadFile(`${name}.ics`,ics(list),'text/calendar'))toast('カレンダーのファイルを作りました。開くと追加できます')};
+const gcal=e=>`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.t)}&dates=${utc(JST(e.d,e.s))}/${utc(JST(e.d,e.e))}&details=${encodeURIComponent(e.desc)}&location=${encodeURIComponent(e.loc)}&ctz=Asia/Tokyo`;
+function calModal(id){const v=vk(id);if(!v||!v.date)return;const E=visitEvents(v);
+ modal('カレンダーに追加',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${wd(v.date)}）の来場</p><p class="muted" style="margin:0 0 10px">来場日と、時刻を入れたシャトルバスを登録します。前日（バスは30分前）に通知されます。</p>
+ <button class="cta" id="c-ics">iPhone・その他のカレンダー${AR('bell')}</button>
+ <p style="font-weight:900;margin:18px 0 4px">Googleカレンダーに1件ずつ追加</p>
+ ${E.map(e=>`<div class="calrow"><div><b style="font-size:15px">${esc(e.t)}</b><div class="muted en">${esc(e.s)}–${esc(e.e)}</div></div><a class="pill pl" href="${gcal(e)}" target="_blank" rel="noopener">追加</a></div>`).join('')}
+ ${v.mode==='bus'&&(!v.out.time||!v.back.time)?'<p class="muted">バスの時刻を入れると、バスも登録できます。</p>':''}`,`<button class="pill" data-close>閉じる</button>`);
+ $('#c-ics').onclick=()=>downloadICS([v],`expo2027-${v.date}`)}
+
+/* ---------- 当日モード ---------- */
+function renderToday(){const L=sorted().filter(x=>x.date);const v=L.find(x=>x.date===today)||L.find(x=>x.date>today)||L[L.length-1];
+ if(!v){$('#tdsub').textContent='来場日を登録すると、当日に使う情報がここにまとまります';$('#today').innerHTML=`<div class="card empty">来場日がまだありません<div style="margin-top:12px"><a class="pill" href="#visits">来場日を選ぶ</a></div></div>`;return}
+ const isToday=v.date===today;$('#tdsub').textContent=isToday?'今日はいってらっしゃい。必要な情報をここにまとめました':`当日の表示の見本です（${md(v.date)} ${wd(v.date)}曜日の来場）`;
+ const rows=[];if(v.mode==='bus'){const l=v.out;rows.push({t:l.time,b:`往路シャトルバス ${ST[l.st]} 発`,s:`${STL[l.st]}${l.no?'・予約番号 '+l.no:''}${l.status==='booked'?'':'・まだ予約していません'}`})}
+ rows.push({t:v.slot,b:'この時間から入場できます',s:'入場ゲートで公式マイチケットのQRを表示',big:1});
+ if(v.mode==='bus'){const l=v.back;rows.push({t:l.time,b:`復路シャトルバス 会場 → ${ST[l.st]}`,s:`${l.no?'予約番号 '+l.no:''}${l.status==='booked'?'':(l.no?'・':'')+'まだ予約していません'}`})}
+ for(const e of v.ex||[])if(e.st==='booked'&&e.time)rows.push({t:e.time,b:e.n,s:'展示の予約時間'});
+ rows.push({t:'21:00',b:'最終入場',s:''},{t:'21:30',b:'閉場',s:''});
+ rows.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+ const ppl=v.tix.map(id=>tk(id)).filter(Boolean);
+ $('#today').innerHTML=`<div class="card"><div class="row"><span class="dte" style="display:flex;align-items:baseline;gap:8px"><b style="font-size:40px">${md(v.date)}</b><span class="${wcls(v.date)}">${wd(v.date)}曜日</span></span><span class="bd ${v.status==='booked'?'b-ok':'b-ng'}" style="margin-left:auto">${v.status==='booked'?'来場日時 予約済み':'来場日時 未確定'}</span></div>
+ <div style="margin-top:14px"><a class="cta" href="${OFF.ticket}" target="_blank" rel="noopener">マイチケット（入場QR）を開く${AR('qr')}</a></div><p class="muted" style="text-align:center;margin:6px 0 0">入場QRは公式チケットサイトのマイチケットで表示します</p></div>
+ <div class="card" style="margin-top:16px"><ul class="tl">${rows.map(r=>`<li class="${r.big?'big':''}"><span class="t ${r.t?'':'na'}">${r.t?esc(r.t):'時刻未定'}</span><div><b>${esc(r.b)}</b>${r.s?`<span class="muted">${esc(r.s)}</span>`:''}</div></li>`).join('')}</ul></div>
+ <div class="card" style="margin-top:16px"><h3 style="color:var(--blue);font-size:18px;margin-bottom:6px">入場する人</h3>${ppl.map(t=>`<div class="calrow"><div class="row" style="flex-wrap:nowrap">${av(t)}<b>${esc(t.holder)}</b><span class="muted">${esc(tName(t))}</span></div>${t.tid?tidBtn(t.id,t.tid):'<span class="muted">ID未登録</span>'}</div>`).join('')}${v.kids?`<p class="muted" style="margin:8px 0 0">3歳以下 ${v.kids}名（チケット不要）</p>`:''}</div>
+ ${(v.ex||[]).length?`<div class="card" style="margin-top:16px"><h3 style="color:var(--blue);font-size:18px;margin-bottom:6px">見たい展示</h3>${v.ex.map(e=>{const [c,l]=exStat(e);return `<div class="calrow"><b style="font-size:15px">${esc(e.n)}</b><span class="bd ${c}">${esc(l)}</span></div>`}).join('')}</div>`:''}
+ <div class="row" style="justify-content:center;margin-top:16px"><a class="pill" href="#home">${ic('home')}ホームへ</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
+
+/* ---------- お知らせ ---------- */
+function renderNotice(){let h='';const tv=S.visits.find(v=>v.date===today);
+ if(tv)h=`<div class="notice"><span class="it">${ic('qr')}</span><div><b>今日は来場日です</b><div class="row" style="margin-top:6px"><a class="cta sm" href="#today">当日モードを開く${AR()}</a></div></div></div>`;
+ else if(today>END)h=`<div class="notice"><span class="it">${ic('image')}</span><div><b>会期は終了しました。おつかれさまでした</b><p class="muted" style="margin:2px 0 8px">${share?'共有データは2027年12月31日に削除されます。':''}思い出を画像で残しておきましょう。</p><button class="cta sm" data-record>記録を画像にする${AR()}</button></div></div>`;
+ $('#notice').innerHTML=h}
+
+/* ---------- 費用まとめ ---------- */
+let splitN=0;
+const busPer=t=>{const sp=t.type==='special';return t.cat===2?(sp?50:100):(sp?100:200)};
+function costs(){const P=new Map();const g=n=>{if(!P.has(n))P.set(n,{n,t:0,b:0});return P.get(n)};
+ for(const t of S.tickets)g(t.holder).t+=+t.price||0;
+ for(const v of S.visits)if(v.mode==='bus')for(const id of v.tix){const t=tk(id);if(t)g(t.holder).b+=busPer(t)*2}
+ return [...P.values()]}
+function renderCost(){const C=costs();if(!C.length){$('#cost').innerHTML='<div class="empty">チケットを登録すると、人ごとの費用と割り勘がここに出ます</div>';return}
+ const T=C.reduce((a,c)=>({t:a.t+c.t,b:a.b+c.b}),{t:0,b:0}),all=T.t+T.b;if(!splitN)splitN=C.length;
+ $('#cost').innerHTML=`<div class="scroll"><table class="cost"><thead><tr><th>名前</th><th>チケット</th><th>バス</th><th>合計</th></tr></thead><tbody>${C.map(c=>`<tr><td>${esc(c.n)}</td><td>${yen(c.t)}</td><td>${yen(c.b)}</td><td>${yen(c.t+c.b)}</td></tr>`).join('')}</tbody><tfoot><tr><td>全体</td><td>${yen(T.t)}</td><td>${yen(T.b)}</td><td>${yen(all)}</td></tr></tfoot></table></div>
+ <div class="split"><div><b style="display:block">均等に割り勘</b><span class="qty"><button type="button" id="sp-m" aria-label="人数を減らす" ${splitN<=1?'disabled':''}>−</button><output>${splitN}</output><button type="button" id="sp-p" aria-label="人数を増やす">+</button></span> 人で割ると</div><div style="text-align:right"><b class="en">${yen(Math.ceil(all/splitN))}</b><span class="muted" style="display:block">1人あたり（1円単位で切り上げ）</span></div></div>
+ <p class="muted" style="margin:10px 0 0">バス代は「シャトルバスを使う」日の往復分です。3歳以下は無料。駐車場代は含みません。</p>`;
+ $('#sp-m').onclick=()=>{splitN=Math.max(1,splitN-1);renderCost()};$('#sp-p').onclick=()=>{splitN=Math.min(30,splitN+1);renderCost()}}
+
+/* ---------- 記録を画像にする ---------- */
+async function makeRecord(){try{await document.fonts?.ready}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const rib=(path,vb,dx,dy,sw,sh,stops,dir)=>{x.save();x.translate(dx,dy);x.scale(sw/vb[0],sh/vb[1]);const g=x.createLinearGradient(...dir.map((d,i)=>d*(i%2?vb[1]:vb[0])));stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));x.fillStyle=g;x.fill(new Path2D(path));x.restore()};
+ rib('M300 0V330C250 365 168 340 150 280C132 220 196 186 182 128C170 72 96 58 82 0Z',[300,360],W-300,-40,320,384,['#fbc3d6','#e83d86'],[0,0,1,1]);
+ rib('M0 0H360C334 62 262 100 182 100C110 100 62 136 42 160C10 118 0 60 0 0Z',[360,160],-20,-10,420,186,['#e3ea45','#5fcbe6'],[0,0,1,0]);
+ rib('M0 30C90 22 156 92 196 170C226 230 284 272 360 300H0Z',[360,300],-10,H-300,380,316,['#0d9b4c','#8ccf3a','#e1e53c'],[0,1,1,0]);
+ rib('M260 30C196 34 134 80 118 142C102 204 146 250 206 260H260Z',[260,260],W-250,H-250,260,260,['#7ee0f2','#0b5cc4'],[0,0,1,1]);
+ const F='"Noto Sans JP","Hiragino Sans",sans-serif',M='Montserrat,"Noto Sans JP",sans-serif';
+ x.textAlign='center';x.fillStyle='#0b5cc4';x.font=`800 72px ${M}`;x.fillText('GREEN×EXPO 2027',W/2,230);
+ const V=sorted().filter(v=>v.date),done=V.filter(v=>v.date<=today),list=(done.length?done:V);
+ x.fillStyle='#1d2633';x.font=`900 52px ${F}`;x.fillText(done.length?'わたしの来場記録':'わたしの来場予定',W/2,310);
+ const people=new Set(V.flatMap(v=>v.tix.map(id=>tk(id)?.holder).filter(Boolean)));
+ const stat=[[String(list.length),'来場日'],[String(people.size),'参加した人'],[list.length?(list.length>1?`${md(list[0].date)}–${md(list[list.length-1].date)}`:md(list[0].date)):'—','期間']];
+ stat.forEach(([a,b],i)=>{const cx=W/2+(i-1)*300;x.fillStyle='#dcedfb';x.beginPath();x.roundRect(cx-135,360,270,150,28);x.fill();x.fillStyle='#0b5cc4';x.font=`800 ${a.length>6?40:60}px ${M}`;x.fillText(a,cx,448);x.fillStyle='#5b6676';x.font=`700 26px ${F}`;x.fillText(b,cx,490)});
+ x.textAlign='left';let y=590;const max=Math.min(list.length,8),rh=list.length<=4?120:78,fs=list.length<=4?1.25:1;
+ for(let i=0;i<max;i++){const v=list[i];x.fillStyle='#0b5cc4';x.font=`800 ${44*fs}px ${M}`;x.fillText(md(v.date),110,y+40*fs);x.font=`900 ${30*fs}px ${F}`;x.fillStyle=wdi(v.date)===0?'#d9126f':wdi(v.date)===6?'#1d8fd1':'#5b6676';x.fillText(wd(v.date),110+150*fs,y+40*fs);
+  const tx=110+150*fs+60*fs;x.fillStyle='#1d2633';x.font=`500 ${30*fs}px ${F}`;let n=v.tix.map(id=>tk(id)?.holder).filter(Boolean).join('・');while(x.measureText(n).width>W-110-tx&&n.length>2)n=n.slice(0,-2)+'…';x.fillText(n,tx,y+40*fs);
+  x.strokeStyle='#e1e8f0';x.lineWidth=2;x.beginPath();x.moveTo(110,y+rh-8);x.lineTo(W-110,y+rh-8);x.stroke();y+=rh}
+ if(list.length>max){x.fillStyle='#5b6676';x.font=`500 26px ${F}`;x.fillText(`ほか ${list.length-max} 日`,110,y+36)}
+ if(!list.length){x.textAlign='center';x.fillStyle='#5b6676';x.font=`500 32px ${F}`;x.fillText('来場日を登録すると、ここに並びます',W/2,700)}
+ x.textAlign='center';x.font=`500 24px ${F}`;const ft=`2027.3.19 – 9.26　横浜・上瀬谷　｜　予約手帳で作成 ${today.replace(/-/g,'.')}`,fw=x.measureText(ft).width+48;x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect(W/2-fw/2,H-86,fw,54,27);x.fill();x.fillStyle='#5b6676';x.fillText(ft,W/2,H-50);
+ return c}
+async function recordModal(){modal('記録を画像にする','<div class="empty">画像を作っています…</div>','<button class="pill" data-close>閉じる</button>');
+ const c=await makeRecord(),url=c.toDataURL('image/png');
+ modal('記録を画像にする',`<img class="recimg" src="${url}" alt="来場記録の画像"><p class="muted" style="text-align:center;margin:8px 0 0">画像を長押しすると写真に保存できます</p>`,`<button class="pill" data-close>閉じる</button><button class="cta sm" id="rec-save">保存・共有${AR('image')}</button>`);
+ $('#rec-save').onclick=()=>c.toBlob(async b=>{const f=new File([b],`expo2027-record-${today}.png`,{type:'image/png'});
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'GREEN×EXPO 2027 来場記録'});return}}catch(e){if(e.name==='AbortError')return}
+  if(downloadFile(f.name,f,'image/png'))toast('画像を保存しました')},'image/png')}
+
+function exModal(id){const v=vk(id);if(!v)return;const sel=new Set((v.ex||[]).map(e=>e.n));
+ modal('見たい展示',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${v.date?wd(v.date):''}）の来場</p><p class="muted" style="margin:0 0 6px">公式の展示・施設一覧（2026年11月27日時点・暫定）から選べます。予約が必要な展示は「やること」に加わります。予約の受付方法は公式サイトで後日発表されます。</p>
+ ${EXG.map(([g,L])=>`<p class="grp">${g}</p>${L.map(([n,m])=>`<label class="cb exrow"><input type="checkbox" class="ex-c" value="${esc(n)}" ${sel.has(n)?'checked':''}><span class="exn">${esc(n)}</span><span class="bd ${m==='n'?'b-n':m==='r'?'b-ng':'b-ok'}">${EXM[m]}</span></label>`).join('')}`).join('')}`,`<button class="pill" data-close>キャンセル</button>${BTN('ex-ok','保存')}`);
+ $('#ex-ok').onclick=()=>{snap();const old=new Map((v.ex||[]).map(e=>[e.n,e]));v.ex=[...sh.querySelectorAll('.ex-c:checked')].map(c=>old.get(c.value)||{n:c.value,st:'want',time:''});save();render();close();toast('見たい展示を保存しました',true)}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.et)editTicket(d.et);
+ if(d.ev)editVisit(d.ev);
+ if(d.eb){const [v,l]=d.eb.split('|');editLeg(v,l)}
+ if(d.run)runTasks(tasks(),+d.run);
+ if(d.runv)runTasks(vTasks(vk(d.runv)));
+ if(d.runt)runTasks(tasks().filter(t=>t.ref===d.runt&&t.k!=='pick'));
+ if(d.runb){const [v,l]=d.runb.split('|');runTasks(tasks().filter(t=>t.k==='bus'&&t.ref===v&&t.d===l))}
+ if('addv' in d)editVisit();
+ if(d.mon)setMon(+d.mon,true);
+ if(d.reveal){shown.has(d.reveal)?shown.delete(d.reveal):shown.add(d.reveal);renderTickets();renderToday()}
+ if(d.cal)calModal(d.cal);
+ if(d.exv)exModal(d.exv);
+ if('record' in d)recordModal();
+ if('share' in d)openShare();
+ if(d.day){const v=S.visits.find(x=>x.date===d.day);v?editVisit(v.id):editVisit(null,d.day)}
+ if(b.id==='addt')editTicket();
+ if(d.dt){snap();S.tickets=S.tickets.filter(t=>t.id!==d.dt);S.visits.forEach(v=>v.tix=v.tix.filter(x=>x!==d.dt));save();render();toast('チケットを削除しました',true)}
+ if(d.dv){snap();S.visits=S.visits.filter(v=>v.id!==d.dv);save();render();toast('来場日を削除しました',true)}});
+$('#buy').onclick=buy;$('#runall').onclick=()=>runTasks(tasks(),0);
+$('#cprev').onclick=()=>calGo(-1);$('#cnext').onclick=()=>calGo(1);
+$('#cal').addEventListener('keydown',e=>{if(e.target!==$('#cal'))return;if(e.key==='ArrowRight')calGo(1);if(e.key==='ArrowLeft')calGo(-1)});
+
+/* ---------- routing ---------- */
+const VIEWS=['home','tickets','visits','bus','guide','today'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+ if(v==='bus')drawMap();if(v==='visits'){const nx=sorted().find(x=>x.date>=today);setMon(nx?+nx.date.slice(5,7):3,false)}}
+addEventListener('hashchange',()=>{route();const y=$('header.top').offsetHeight;if(scrollY>y)scrollTo({top:y})});
+shadowInit();render();route();
+$('#shareBtn').onclick=openShare;$('#calAll').onclick=()=>{const L=sorted().filter(v=>v.date);if(!L.length){toast('来場日がまだありません');return}downloadICS(L,'expo2027-all')};
+{const h=location.hash;if(h.startsWith('#plan-')){const c=normCode(h.slice(6));history.replaceState(null,'',location.pathname+location.search+'#home');route();if(!share||fullCode()!==c)joinCode(c)}}
+if(share)pull();shareUI();
+{let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#install').hidden=false});$('#install').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#install').hidden=true}}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('/sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+
+
+}
+</script>
+</body>
+</html>

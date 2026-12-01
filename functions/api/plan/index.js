@@ -1,0 +1,23 @@
+// POST /api/plan … 新しい部屋IDを作って、暗号化された計画を保存する
+import { json, newId, expired, readData, tokenHash } from './_lib.js';
+
+export async function onRequestPost({ request, env }) {
+  const gone = await expired(env);
+  if (gone) return gone;
+  const auth = await tokenHash(request);
+  if (!auth) return json({ error: 'no_token' }, 400);
+  const r = await readData(request);
+  if (r.error) return json({ error: r.error }, 400);
+  const now = Date.now();
+  for (let i = 0; i < 5; i++) {
+    const id = newId();
+    try {
+      await env.DB.prepare('INSERT INTO plans (code, data, auth, ver, created, updated) VALUES (?1, ?2, ?3, 1, ?4, ?4)')
+        .bind(id, r.str, auth, now).run();
+      return json({ id, ver: 1, updated: now }, 201);
+    } catch (e) {
+      if (!String(e).includes('UNIQUE')) return json({ error: 'db' }, 500);
+    }
+  }
+  return json({ error: 'busy' }, 503);
+}
