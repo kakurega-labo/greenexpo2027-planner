@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするための Service Worker
 // ページを更新したら VERSION の数字を上げると、古いキャッシュが入れ替わります
-const VERSION = 'v12';
+const VERSION = 'v15';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {

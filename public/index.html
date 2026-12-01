@@ -54,7 +54,7 @@ header.top{background:var(--card)}
 .brand b{font-size:19px;font-weight:900}
 .tag{font-size:12px;font-weight:700;color:var(--mut);border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
 nav.tabs{position:sticky;top:0;z-index:30;background:var(--blueF);box-shadow:0 2px 10px rgba(0,40,110,.18)}
-nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:0}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-inline:0;max-width:none}
 nav.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;position:relative;border-left:1px solid rgba(255,255,255,.28)}
 nav.tabs a:first-child{border-left:0}
 nav.tabs a[aria-current]{background:var(--card);color:var(--blue);border-left-color:transparent}nav.tabs a[aria-current]+a{border-left-color:transparent}nav.tabs a[aria-current] svg.i{stroke-width:2.1}
@@ -288,6 +288,18 @@ footer textarea{margin-top:8px}
 @media(max-width:600px){.phead{padding:64px 0 46px}.phead p{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.rib[style*=top]{animation:sway 9s ease-in-out infinite alternate}@keyframes sway{to{transform:translateY(8px) rotate(1.5deg)}}}
 @media(max-width:600px){.dp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.brow .f2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.brow select,.brow input{padding:8px 8px;font-size:15px}}
+/* scrollbars: thin, no track, no arrow buttons */
+*{scrollbar-width:thin;scrollbar-color:rgba(29,38,51,.28) transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:rgba(29,38,51,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(29,38,51,.45)}
+/* page: hide native bar on mouse devices, draw an overlay bar instead (no gutter, no layout shift) */
+@media(pointer:fine){html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0}}
+#vsb{position:fixed;right:3px;top:0;width:8px;border-radius:8px;background:rgba(29,38,51,.32);z-index:45;opacity:0;transition:opacity .25s;cursor:grab;touch-action:none}
+#vsb.on,#vsb:hover,#vsb.drag{opacity:1}#vsb.drag{background:rgba(29,38,51,.5);cursor:grabbing}
+@media(pointer:coarse){#vsb{display:none}}
 </style>
 </head>
 <body>
@@ -344,7 +356,7 @@ footer textarea{margin-top:8px}
 
 <header class="top"><div class="wrap bar">
  <a class="brand" href="#home"><span class="en">GREEN×EXPO 2027</span><b>予約手帳</b></a>
- <span class="tag">非公式の個人用ツール</span>
+ 
  <button class="pill pl" id="shareBtn" style="min-height:40px;font-size:14px"><svg class="i" style="width:18px;height:18px"><use href="#i-users"/></svg><span id="shareLbl">共有</span></button>
 </div></header>
 <nav class="tabs" id="tabs"><div class="wrap">
@@ -387,7 +399,8 @@ footer textarea{margin-top:8px}
    <div class="grid3">
     <a class="svc" href="https://ticket.expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>入場チケット<br>購入・来場日時予約</b><span class="en">Ticket</span></div><div class="r p-blue"><svg class="i"><use href="#i-ticket"/></svg><span class="en">TICKET</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
     <a class="svc" href="https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home" target="_blank" rel="noopener"><div class="l"><b>シャトルバス<br>予約サイト</b><span class="en">Shuttle Bus Reservation</span></div><div class="r p-pink"><svg class="i"><use href="#i-bus"/></svg><span class="en">SHUTTLE BUS</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
-    <a class="svc" href="https://expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>公式サイト<br>アクセス・駐車場</b><span class="en">Official Website</span></div><div class="r p-green"><svg class="i"><use href="#i-globe"/></svg><span class="en">OFFICIAL</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
+    <a class="svc" href="https://parking-reserve.expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>駐車場<br>予約サイト</b><span class="en">Parking Reservation</span></div><div class="r p-navy"><svg class="i"><use href="#i-car"/></svg><span class="en">PARKING</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
+    <a class="svc" href="https://expo2027yokohama.or.jp/" target="_blank" rel="noopener"><div class="l"><b>公式サイト<br>アクセス・最新情報</b><span class="en">Official Website</span></div><div class="r p-green"><svg class="i"><use href="#i-globe"/></svg><span class="en">OFFICIAL</span></div><span class="x"><svg class="i"><use href="#i-ext"/></svg></span></a>
    </div>
   </div>
  </section>
@@ -436,9 +449,9 @@ footer textarea{margin-top:8px}
   <div class="phead"><svg class="rib pr-tr" aria-hidden="true"><use href="#r-pink"/></svg><svg class="rib pr-bl" aria-hidden="true"><use href="#r-green"/></svg><div class="wrap"><h2>使い方</h2><p>公式サイトで行うチケット・来場日時・シャトルバスの手続きを、ここで1か所にまとめて記録・管理します。予約そのものは公式サイトで行います。</p></div></div>
   <div class="wrap sec">
    <h2 class="shead bl">3つのステップ</h2>
-   <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+   <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
     <div class="card gstep"><span class="n">1</span><div><h3>チケットをそろえる</h3><p>「チケット」タブの「チケットを購入・記録する」で、買う場所（公式チケットサイト・コンビニ・旅行会社など）を選んで進めます。公式サイトや旅行会社のチケットは、届いたメールを貼り付けるとIDと券種をまとめて記録できます。コンビニのチケットは来場日時の予約付きなので、券種と来場日を入れるだけです。</p></div></div>
-    <div class="card gstep"><span class="n">2</span><div><h3>来場日を決める</h3><p>「来場日時」タブのカレンダーで日付をタップし、入場時間帯と一緒に入場する人を選びます。シャトルバスを使う日は「シャトルバスを使う」をオンに、見たい展示があれば「見たい展示」から選んでおくと、必要な予約がやることに加わります。</p></div></div>
+    <div class="card gstep"><span class="n">2</span><div><h3>来場日を決める</h3><p>「来場日時」タブのカレンダーで日付をタップし、入場時間帯と一緒に入場する人を選びます。交通手段で「シャトルバス」や「車（駐車場）」を選んだり、「見たい展示」から展示を選んだりすると、必要な予約がやることに加わります。</p></div></div>
     <div class="card gstep"><span class="n">3</span><div><h3>やることを順に片づける</h3><p>「ホーム」の「やること」をタップすると、公式サイトを開くボタンと、結果（IDや予約番号）を記録する欄が出ます。「まとめて進める」で上から順に進められます。</p></div></div>
    </div>
    <h2 class="shead bl" style="margin-top:40px">画面の見本</h2>
@@ -470,16 +483,24 @@ footer textarea{margin-top:8px}
 <footer><div class="wrap"><p>このツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、このツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
 
 <div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="vsb" aria-hidden="true"></div>
 <div id="toast"><span id="tmsg"></span><button id="tundo">元に戻す</button></div>
 
 <script>
 {
-const OFF={ticket:'https://ticket.expo2027yokohama.or.jp/',bus:'https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home',site:'https://expo2027yokohama.or.jp/'};
+const OFF={ticket:'https://ticket.expo2027yokohama.or.jp/',bus:'https://cs.shuttle-bus.expo2027yokohama.or.jp/tabs/home',site:'https://expo2027yokohama.or.jp/',park:'https://parking-reserve.expo2027yokohama.or.jp/'};
 /* 展示・施設一覧（公式発表 2026年11月27日時点・暫定） m: r=予約のみ rq=予約・並び rt=予約・整理券 jp=日により異なる n=予約なし */
 const EXG=[['ヴィレッジ',[['とうきゅうグループ館','rq'],['KT GROUP Mobi+','r'],['NTT EAST館「well」','rq'],['三菱みんなの未来館','rq'],['KAJIMA TREE','n'],['大和ハウスグループ エンドレスハートパーク','n'],['やさしくなりたい。STUDIO','n'],['竹中グループ くるくるく','rq'],['SOTETSU PARK','n'],['シミズ 森のまち','rq']]],
  ['テーマ営業出店',[['HONEY HARMONY GARDEN','n'],['ORAGA VILLAGE 未来のふるさと','r'],['ヤマザキ「明日の明るい食卓」館','r']]],
  ['花・緑出展',[['KAWASAKI NATURE LOOP','rt'],['旅するタネと私','r']]],
  ['主催者展示・日本政府苑・開催自治体ほか',[['園芸文化館「いろはにわ」','rq'],['屋内出展施設「はなめぐり」','rq'],['テーマ館「ねっこ」','rq'],['日本政府苑','jp'],['null⁴（テトラヌル）','rq'],['UR GREEN TABLE','rq'],['つなぐ横浜館','rq']]]];
+/* 駐車場（パンフレット 2026/9/15時点）。p=[平日,土休日]、null は利用不可 */
+const PK=[{k:'car',n:'会場駐車場（自家用車）',p:[5000,7000]},{k:'cars',n:'会場駐車場（障がい者等）',p:[2500,3500]},{k:'moto',n:'会場駐車場（自動二輪）',p:[2000,2000]},{k:'pr',n:'パーク＆ライド駐車場',p:[null,3000]}];
+const HOL=new Set(['2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23']);
+const holiday=d=>!!d&&([0,6].includes(wdi(d))||HOL.has(d));
+const pk=v=>PK.find(x=>x.k===(v.park&&v.park.k))||PK[0];
+const parkFee=v=>v.mode==='car'&&v.date?pk(v).p[holiday(v.date)?1:0]:0;
+const park=()=>({k:'car',status:'plan',no:''});
 const EXM={r:'予約のみ',rq:'予約・並び',rt:'予約・整理券',jp:'日により異なる',n:'予約なし'};
 const exMethod=n=>{for(const [,L] of EXG)for(const [a,m] of L)if(a===n)return m;return 'n'};
 const exNeed=e=>exMethod(e.n)!=='n'&&e.st!=='booked'&&e.st!=='skip';
@@ -531,7 +552,7 @@ const SAMPLE=()=>({sample:true,tickets:[
  {id:'v3',date:'2027-08-14',slot:'17:00',tix:['t1','t4'],kids:0,status:'booked',changes:0,mode:'none',out:leg(),back:leg(),note:''}]});
 
 let S;try{S=JSON.parse(localStorage.getItem('gx27')||'null')}catch(e){}
-const fix=x=>{if(x&&x.sample)return null;if(!x||!Array.isArray(x.tickets)||!Array.isArray(x.visits))return null;x.tickets.forEach(t=>{if(t.cat>2)t.cat=2;if(t.sv!==2){t.src=({0:0,3:1}[t.src]??2);t.sv=2}if(!TT[t.type])t.type='day'});x.visits.forEach(v=>{v.ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.n):[];v.kids=+v.kids||0;v.out=v.out||leg();v.back=v.back||leg();if(v.mode!=='bus')v.mode='none'});x.del=x.del&&typeof x.del==='object'?x.del:{};return x};
+const fix=x=>{if(x&&x.sample)return null;if(!x||!Array.isArray(x.tickets)||!Array.isArray(x.visits))return null;x.tickets.forEach(t=>{if(t.cat>2)t.cat=2;if(t.sv!==2){t.src=({0:0,3:1}[t.src]??2);t.sv=2}if(!TT[t.type])t.type='day'});x.visits.forEach(v=>{v.ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.n):[];v.kids=+v.kids||0;v.out=v.out||leg();v.back=v.back||leg();if(!['bus','car'].includes(v.mode))v.mode='none';v.park=v.park&&typeof v.park==='object'?v.park:park()});x.del=x.del&&typeof x.del==='object'?x.del:{};return x};
 S=fix(S)||{tickets:[],visits:[]};
 let undoSnap=null;
 const localSave=()=>{try{localStorage.setItem('gx27',JSON.stringify(S))}catch(e){}};
@@ -542,7 +563,7 @@ const sorted=()=>[...S.visits].sort((a,b)=>(a.date||'9').localeCompare(b.date||'
 const tName=t=>TT[t.type]?.n||'';
 const av=t=>`<span class="av" style="background:${AVC[S.tickets.indexOf(t)%AVC.length]}">${esc([...t.holder][0]||'?')}</span>`;
 
-function warns(v,ignoreId){const w=[];
+function warns(v,ignoreId){const w=[];if(v.mode==='car'&&v.date&&pk(v).p[holiday(v.date)?1:0]==null)w.push(`${pk(v).n}は土休日のみ利用できます`);
  if(!v.date)w.push('来場日を選んでください');else if(v.date<START||v.date>END)w.push('会期（3/19〜9/26）外の日付です');
  if(!v.tix.length)w.push('入場するチケットを選んでください');
  for(const id of v.tix){const t=tk(id);if(!t)continue;const T=TT[t.type];
@@ -563,16 +584,18 @@ function tasks(){const L=[];
  for(const v of sorted()){
   if(v.status!=='booked')L.push({k:'book',ref:v.id,t:'来場日時予約を確定',s:`${md(v.date)}（${v.date?wd(v.date):''}）${v.slot}〜・${v.tix.length}名`,url:OFF.ticket});
   for(const e of v.ex||[])if(exNeed(e))L.push({k:'ex',ref:v.id,x:e.n,t:`展示を予約：${e.n}`,s:`${md(v.date)}・${EXM[exMethod(e.n)]}`,url:OFF.site});
+  if(v.mode==='car'&&v.park.status!=='booked')L.push({k:'park',ref:v.id,t:'駐車場を予約',s:`${md(v.date)}・${pk(v).n}・${yen(parkFee(v))}`,url:OFF.park});
   if(v.mode==='bus')for(const d of ['out','back'])if(v[d].status!=='booked')L.push({k:'bus',ref:v.id,d,t:d==='out'?'往路シャトルバスを予約':'復路シャトルバスを予約',s:`${md(v.date)}・${ST[v[d].st]}${d==='out'?'から':'まで'}・${fare(v).pax}名`,url:OFF.bus})}
  return L}
 const vTasks=v=>tasks().filter(t=>t.ref===v.id||(v.tix.includes(t.ref)&&t.k!=='pick'));
 function steps(v){const tOk=v.tix.length&&v.tix.every(id=>{const t=tk(id);return t&&(t.src===1||t.tid&&t.linked)});
  const s=[{n:'チケット',ic:'ticket',ok:tOk},{n:'来場日時',ic:'cal',ok:v.status==='booked'}];
  if(v.mode==='bus')s.push({n:'往路バス',ic:'bus',ok:v.out.status==='booked'},{n:'復路バス',ic:'bus',ok:v.back.status==='booked'});
+ if(v.mode==='car')s.push({n:'駐車場',ic:'car',ok:v.park.status==='booked'});
  const f=s.find(x=>!x.ok&&!x.na);if(f)f.now=1;return s}
-const trackHTML=v=>`<div class="track" style="grid-template-columns:repeat(${v.mode==='bus'?4:2},minmax(0,1fr))">${steps(v).map(s=>`<div class="st ${s.ok?'ok':s.na?'na':''} ${s.now?'now':''}"><span class="c">${ic(s.ok?'check':s.ic,'width:17px;height:17px')}</span>${esc(s.n)}</div>`).join('')}</div>`;
-function progress(){let tot=0,ok=0;for(const t of S.tickets){tot+=2;ok+=(t.tid?1:0)+(t.tid&&t.linked?1:0)}for(const v of S.visits){tot++;ok+=v.status==='booked'?1:0;if(v.mode==='bus'){tot+=2;ok+=(v.out.status==='booked')+(v.back.status==='booked')}}return{tot,ok}}
-const SHORT=t=>({ex:'展示を予約',tid:'IDを登録',link:'追加登録する',pick:'日時を予約',book:'日時を確定する',bus:t.d==='out'?'往路バスを予約':'復路バスを予約'})[t.k];
+const trackHTML=v=>`<div class="track" style="grid-template-columns:repeat(${v.mode==='bus'?4:v.mode==='car'?3:2},minmax(0,1fr))">${steps(v).map(s=>`<div class="st ${s.ok?'ok':s.na?'na':''} ${s.now?'now':''}"><span class="c">${ic(s.ok?'check':s.ic,'width:17px;height:17px')}</span>${esc(s.n)}</div>`).join('')}</div>`;
+function progress(){let tot=0,ok=0;for(const t of S.tickets){tot+=2;ok+=(t.tid?1:0)+(t.tid&&t.linked?1:0)}for(const v of S.visits){tot++;ok+=v.status==='booked'?1:0;if(v.mode==='car'){tot++;ok+=v.park.status==='booked'?1:0}if(v.mode==='bus'){tot+=2;ok+=(v.out.status==='booked')+(v.back.status==='booked')}}return{tot,ok}}
+const SHORT=t=>({park:'駐車場を予約',ex:'展示を予約',tid:'IDを登録',link:'追加登録する',pick:'日時を予約',book:'日時を確定する',bus:t.d==='out'?'往路バスを予約':'復路バスを予約'})[t.k];
 const exChips=v=>(v.ex||[]).length?`<div class="chips">${v.ex.map(e=>{const [c,l]=exStat(e);return `<span class="chip" style="padding-left:10px">${ic('flower','width:16px;height:16px;color:var(--green)')}${esc(e.n)}<span class="bd ${c}" style="padding:0 8px">${esc(l)}</span></span>`}).join('')}</div>`:'';
 const people=v=>v.tix.map(id=>{const t=tk(id);return t?`<span class="chip">${av(t)}${esc(t.holder)}<span class="muted">${esc(tName(t))}</span></span>`:''}).join('')+(v.kids?`<span class="chip" style="padding-left:12px">3歳以下 ${v.kids}名<span class="muted">チケット不要</span></span>`:'');
 
@@ -586,7 +609,7 @@ function renderHome(){const n=dd(today,START),L=tasks();
  const v=sorted().find(x=>x.date>=today);
  if(!v)$('#pass').innerHTML=S.tickets.length?`<span class="lab">来場予定なし</span><div class="empty"><p>カレンダーから来場日を決めましょう</p><a class="cta" href="#visits">来場日を選ぶ${AR()}</a></div>`:`<span class="lab">はじめに</span><div class="empty"><p style="color:var(--ink);font-weight:700;margin-bottom:14px">まずはチケットをそろえましょう</p><a class="cta" href="#tickets">チケットを登録・購入する${AR()}</a><p style="margin:14px 0 0"><a href="#guide" style="color:var(--blue);font-weight:700">使い方を見る</a></p></div>`;
  else{const vt=vTasks(v);$('#pass').innerHTML=`<div class="row"><span class="lab">${v.status==='booked'?'来場日時 予約済み':'来場日時 未確定'}</span><span class="muted" style="margin-left:auto">${v.status==='booked'?`変更あと${3-v.changes}回`:''}</span></div>
- <div class="main"><div class="dte"><b>${md(v.date)}</b><span class="${wcls(v.date)}">${wd(v.date)}曜日</span></div><div><div style="font-size:20px;font-weight:900"><span class="en">${esc(v.slot)}</span> から入場</div><div class="muted">${v.mode==='bus'?`シャトルバス・${esc(ST[v.out.st])}から`:'シャトルバスは使わない'}</div></div></div>
+ <div class="main"><div class="dte"><b>${md(v.date)}</b><span class="${wcls(v.date)}">${wd(v.date)}曜日</span></div><div><div style="font-size:20px;font-weight:900"><span class="en">${esc(v.slot)}</span> から入場</div><div class="muted">${v.mode==='bus'?`シャトルバス・${esc(ST[v.out.st])}から`:v.mode==='car'?`車・${esc(pk(v).n)}`:'公共交通など'}</div></div></div>
  <div class="chips">${people(v)}</div><div class="perf"></div>${trackHTML(v)}
  ${vt.length?`<button class="cta" data-runv="${v.id}">次へ：${esc(SHORT(vt[0]))}${AR()}</button>`:`<div class="note" style="text-align:center;font-weight:700">${ic('check','width:18px;height:18px;vertical-align:-4px')} この日の準備はすべて完了</div>`}
  <div class="row" style="justify-content:center;margin-top:12px"><a class="pill pl" href="#today">${ic('qr')}当日モード</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
@@ -598,8 +621,9 @@ function renderHome(){const n=dd(today,START),L=tasks();
 
 function journeyHTML(v,full){const vt=vTasks(v),f=fare(v);
  return `<div class="card jc"><div class="dte"><b>${md(v.date)}</b><span class="${v.date?wcls(v.date):''}">${v.date?wd(v.date):''}</span></div><div>
- <div class="row"><span style="font-size:18px;font-weight:900"><span class="en">${esc(v.slot)}</span> 入場</span><span class="bd ${v.status==='booked'?'b-ok':'b-ng'}">${v.status==='booked'?'予約済み':'未確定'}</span>${v.mode==='bus'?`<span class="fare">${ic('bus','width:14px;height:14px;vertical-align:-2px')} 往復 ${yen(f.yen*2)}</span>`:''}</div>
+ <div class="row"><span style="font-size:18px;font-weight:900"><span class="en">${esc(v.slot)}</span> 入場</span><span class="bd ${v.status==='booked'?'b-ok':'b-ng'}">${v.status==='booked'?'予約済み':'未確定'}</span>${v.mode==='bus'?`<span class="fare">${ic('bus','width:14px;height:14px;vertical-align:-2px')} 往復 ${yen(f.yen*2)}</span>`:v.mode==='car'?`<span class="fare">${ic('car','width:14px;height:14px;vertical-align:-2px')} 駐車場 ${yen(parkFee(v))}</span>`:''}</div>
  <div class="chips">${people(v)}</div>${exChips(v)}${trackHTML(v)}
+ ${full&&v.status==='booked'&&v.changes>=3?`<div class="note">日時の変更は3回使い切りました。この日時に来られなかった場合も、来場日当日の予約枠に空きがあれば当日入場予約ができます。</div>`:''}
  ${full&&v.note?`<p class="muted" style="margin:0 0 8px">${esc(v.note)}</p>`:''}
  ${full?warns(v,v.id).filter(x=>!x.includes('未登録')).map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join(''):''}
  <div class="row" style="margin-top:6px">${vt.length?`<button class="cta sm" data-runv="${v.id}">${esc(SHORT(vt[0]))}${AR()}</button>`:''}<button class="pill" data-ev="${v.id}">${ic('edit')}編集</button><button class="pill pl" data-exv="${v.id}">${ic('flower')}見たい展示</button>${full&&v.date?`<button class="pill pl ic" data-cal="${v.id}" aria-label="カレンダーに追加">${ic('bell')}</button>`:''}${full?`<button class="pill gh ic" data-dv="${v.id}" aria-label="削除">${ic('trash')}</button>`:''}</div></div></div>`}
@@ -679,17 +703,19 @@ function editVisit(id,preDate){const v=id?vk(id):{date:preDate||'',slot:'09:30',
  <label class="f">一緒に入場する人</label>${S.tickets.map(t=>`<label class="cb"><input type="checkbox" value="${t.id}" class="v-t" ${v.tix.includes(t.id)?'checked':''}>${av(t)}<b>${esc(t.holder)}</b><span class="muted">${esc(tName(t))}・${CATS[t.cat]}</span></label>`).join('')||'<p class="muted">先にチケットを登録してください</p>'}
  <div class="f2"><div><label class="f" for="v-k">3歳以下の同伴（チケット不要）</label><select id="v-k">${[0,1,2,3,4].map(n=>`<option ${v.kids===n?'selected':''}>${n}</option>`).join('')}</select></div><div><label class="f" for="v-c">これまでの変更回数</label><select id="v-c">${[0,1,2,3].map(n=>`<option ${v.changes===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
  <label class="f">状態</label><div class="seg"><label><input type="radio" name="vst" value="plan" ${v.status!=='booked'?'checked':''}><span>未確定</span></label><label><input type="radio" name="vst" value="booked" ${v.status==='booked'?'checked':''}><span>公式で予約済み</span></label></div>
- <label class="f">交通手段</label><label class="sw"><input type="checkbox" id="v-bus" ${v.mode==='bus'?'checked':''}><span class="tg"></span><span>シャトルバスを使う<small>オンにすると往路・復路のバス予約がやることに加わります</small></span></label>
+ <label class="f">交通手段</label><div class="seg"><label><input type="radio" name="vm" value="none" ${v.mode!=='bus'&&v.mode!=='car'?'checked':''}><span>公共交通など</span></label><label><input type="radio" name="vm" value="bus" ${v.mode==='bus'?'checked':''}><span>シャトルバス</span></label><label><input type="radio" name="vm" value="car" ${v.mode==='car'?'checked':''}><span>車（駐車場）</span></label></div>
+ <p class="muted" style="margin:6px 0 0">シャトルバス・駐車場はどちらも事前の日時予約が必要で、選ぶと予約がやることに加わります</p>
+ <div id="v-pk" ${v.mode==='car'?'':'hidden'}><label class="f" for="v-pt">駐車場の種類</label><select id="v-pt">${PK.map(x=>`<option value="${x.k}" ${pk(v).k===x.k?'selected':''}>${x.n}</option>`).join('')}</select><p class="muted" id="v-pf" style="margin:6px 0 0"></p></div>
  <label class="f" for="v-n">メモ</label><input id="v-n" value="${esc(v.note)}" placeholder="回りたいエリアなど">
  <div id="v-w"></div>`,`<button class="pill" data-close>キャンセル</button>${BTN('v-ok','保存')}`);
  const cur=()=>({date:getDate('v-d'),slot:sh.querySelector('[name=slot]:checked').value,tix:[...sh.querySelectorAll('.v-t:checked')].map(c=>c.value)});
- const chk=()=>{const c=cur(),w=warns({...v,...c},id);let h=w.map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join('');
+ const chk=()=>{const m=sh.querySelector('[name=vm]:checked').value;$('#v-pk').hidden=m!=='car';const pv={...v,mode:m,park:{...(v.park||park()),k:$('#v-pt').value}};const c=cur();{const P=PK.find(x=>x.k===$('#v-pt').value);$('#v-pf').textContent=`平日 ${P.p[0]==null?'利用不可':yen(P.p[0])}・土休日 ${yen(P.p[1])}`+(c.date&&m==='car'?`　→ ${md(c.date)}（${holiday(c.date)?'土休日':'平日'}）は ${parkFee({...pv,date:c.date})==null?'利用不可':yen(parkFee({...pv,date:c.date}))}`:'')}const w=warns({...pv,...c},id);let h=w.map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join('');
   if(id&&v.status==='booked'&&(c.date!==v.date||c.slot!==v.slot))h+=v.changes>=3?'<div class="warn">変更は3回までです。この先は来場当日に空き枠があれば当日入場予約のみ可能です。</div>':`<div class="note">予約済みの日時を変えると変更回数が1回増えます（あと${3-v.changes}回）。公式サイトでも変更してください。</div>`;$('#v-w').innerHTML=h;
   const block=w.filter(x=>!x.includes('未登録')).length>0||(id&&v.status==='booked'&&v.changes>=3&&(c.date!==v.date||c.slot!==v.slot));$('#v-ok').disabled=block};
  sh.addEventListener('change',chk);bindDate('v-d',chk);
  $('#v-ok').onclick=()=>{const c=cur();if($('#v-ok').disabled||!c.date)return;snap();
   let ch=+$('#v-c').value;if(id&&v.status==='booked'&&(c.date!==v.date||c.slot!==v.slot)&&ch===v.changes)ch=Math.min(3,ch+1);
-  const n={...c,kids:+$('#v-k').value,status:sh.querySelector('[name=vst]:checked').value,mode:$('#v-bus').checked?'bus':'none',changes:ch,note:$('#v-n').value.trim()};
+  const n={...c,kids:+$('#v-k').value,status:sh.querySelector('[name=vst]:checked').value,mode:sh.querySelector('[name=vm]:checked').value,park:{...(v.park||park()),k:$('#v-pt').value},changes:ch,note:$('#v-n').value.trim()};
   if(id)Object.assign(v,n);else S.visits.push({id:uid(),out:leg(),back:leg(),...n});save();render();close();toast(id?'来場日を更新しました':'来場日を追加しました',true)}}
 
 function editLeg(vid,d){const v=vk(vid),l=v[d];
@@ -774,10 +800,11 @@ function runTasks(L,start){let i=start||0;if(!L.length)return;
   if(t.k==='link')f=`<p style="font-weight:500;margin:0 0 6px">マイチケットの「チケットの追加登録」から10桁のIDを入力します。</p><label class="cb"><input type="checkbox" id="r-v">追加登録できた</label>`;
   if(t.k==='pick')f=`<label class="f" style="margin-top:0">来場日</label>${dateHTML('r-d','')}<label class="f">時間帯</label>${seg('rs',SLOTS,tk(t.ref).type==='night'?'17:00':'09:30')}<label class="cb"><input type="checkbox" id="r-v" checked>公式で予約できた</label>`;
   if(t.k==='book'){const v=vk(t.ref);f=`<label class="f" style="margin-top:0">予約できた時間帯</label>${seg('rs',SLOTS,v.slot)}<p class="muted">希望の枠が埋まっていたら、取れた枠を選んでください。</p>`}
+  if(t.k==='park'){const v=vk(t.ref);f=`<p style="font-weight:500;margin:0">${esc(pk(v).n)}・${md(v.date)}（${holiday(v.date)?'土休日':'平日'}）・${yen(parkFee(v))}</p><p class="muted" style="margin:4px 0 0">同じ日の予約は1件まで、空きがあれば当日予約もできます。</p><label class="f" for="r-v">予約番号（任意）</label><input id="r-v" autocomplete="off">`}
   if(t.k==='ex'){const m=exMethod(t.x);f=`<p style="font-weight:500;margin:0 0 6px">観覧方法：${EXM[m]}。予約の受付方法は公式サイトで発表されます。</p>${m==='rq'||m==='rt'?`<div class="seg"><label><input type="radio" name="exs" value="booked" checked><span>予約できた</span></label><label><input type="radio" name="exs" value="skip"><span>予約せず並ぶ</span></label></div>`:''}<label class="f" for="r-t">予約した時間（任意）</label><input type="time" id="r-t">`}
   if(t.k==='bus'){const v=vk(t.ref);f=`<p style="font-weight:500;margin:0">${esc(ST[v[t.d].st])}・${fare(v).pax}名・${t.d==='out'?`入場 ${esc(v.slot)} に合わせて`:'帰りの便'}</p><div class="f2"><div><label class="f" for="r-t">出発時刻</label><input type="time" id="r-t"></div><div><label class="f" for="r-v">予約番号</label><input id="r-v" autocomplete="off"></div></div>`}
   modal(L.length>1?'まとめて進める':'手続きを進める',`${L.length>1?`<div class="steps">${L.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><p class="muted en" style="margin:0">${i+1} / ${L.length}</p>`:''}<h3 style="font-size:24px;margin:6px 0 2px">${esc(t.t)}</h3><p class="muted" style="margin:0 0 6px">${esc(t.s)}</p>
-  <div class="stp"><p><span class="num">1</span>公式サイトで手続きする</p><a class="cta" href="${t.url}" target="_blank" rel="noopener">${t.k==='bus'?'シャトルバス予約サイト':t.k==='ex'?'公式サイト':'公式チケットサイト'}を開く${AR('ext')}</a></div>
+  <div class="stp"><p><span class="num">1</span>公式サイトで手続きする</p><a class="cta" href="${t.url}" target="_blank" rel="noopener">${t.k==='bus'?'シャトルバス予約サイト':t.k==='park'?'駐車場予約サイト':t.k==='ex'?'公式サイト':'公式チケットサイト'}を開く${AR('ext')}</a></div>
   <div class="stp"><p><span class="num">2</span>結果をここに記録する</p>${f}</div>`,`<button class="pill" id="r-skip">${L.length>1?'スキップ':'あとで'}</button>${BTN('r-ok',L.length>1&&i<L.length-1?'記録して次へ':'記録する')}`);
   const rv=()=>{const o=$('#r-ok');if(t.k==='tid')o.disabled=!$('#r-v').value.trim();if(t.k==='pick')o.disabled=!getDate('r-d')};
   if(t.k==='pick')bindDate('r-d',rv);if(t.k==='tid')$('#r-v').oninput=rv;rv();
@@ -787,6 +814,7 @@ function runTasks(L,start){let i=start||0;if(!L.length)return;
    else if(t.k==='link'){if(!$('#r-v').checked){i++;return draw()}snap();tk(t.ref).linked=true}
    else if(t.k==='pick'){const d=getDate('r-d');if(!d)return;snap();const s=g('rs'),ex=S.visits.find(v=>v.date===d&&v.slot===s);if(ex)ex.tix.push(t.ref);else S.visits.push({id:uid(),date:d,slot:s,tix:[t.ref],kids:0,status:$('#r-v').checked?'booked':'plan',changes:0,mode:'none',out:leg(),back:leg(),note:''})}
    else if(t.k==='book'){snap();const v=vk(t.ref);v.slot=g('rs');v.status='booked'}
+   else if(t.k==='park'){snap();const v=vk(t.ref);v.park.status='booked';v.park.no=$('#r-v').value.trim()}
    else if(t.k==='ex'){snap();const e=(vk(t.ref).ex||[]).find(x=>x.n===t.x);if(e){e.st=g('exs')||'booked';e.time=$('#r-t').value}}
    else if(t.k==='bus'){snap();const l=vk(t.ref)[t.d];l.time=$('#r-t').value;l.no=$('#r-v').value.trim();l.status='booked'}
    save();render();i++;draw()}};
@@ -904,6 +932,7 @@ function renderToday(){const L=sorted().filter(x=>x.date);const v=L.find(x=>x.da
  const isToday=v.date===today;$('#tdsub').textContent=isToday?'今日はいってらっしゃい。必要な情報をここにまとめました':`当日の表示の見本です（${md(v.date)} ${wd(v.date)}曜日の来場）`;
  const rows=[];if(v.mode==='bus'){const l=v.out;rows.push({t:l.time,b:`往路シャトルバス ${ST[l.st]} 発`,s:`${STL[l.st]}${l.no?'・予約番号 '+l.no:''}${l.status==='booked'?'':'・まだ予約していません'}`})}
  rows.push({t:v.slot,b:'この時間から入場できます',s:'入場ゲートで公式マイチケットのQRを表示',big:1});
+ if(v.mode==='car')rows.push({t:'',b:`駐車場：${pk(v).n}`,s:`${yen(parkFee(v))}${v.park.no?'・予約番号 '+v.park.no:''}${v.park.status==='booked'?'':'・まだ予約していません'}`});
  if(v.mode==='bus'){const l=v.back;rows.push({t:l.time,b:`復路シャトルバス 会場 → ${ST[l.st]}`,s:`${l.no?'予約番号 '+l.no:''}${l.status==='booked'?'':(l.no?'・':'')+'まだ予約していません'}`})}
  for(const e of v.ex||[])if(e.st==='booked'&&e.time)rows.push({t:e.time,b:e.n,s:'展示の予約時間'});
  rows.push({t:'21:00',b:'最終入場',s:''},{t:'21:30',b:'閉場',s:''});
@@ -929,11 +958,11 @@ function costs(){const P=new Map();const g=n=>{if(!P.has(n))P.set(n,{n,t:0,b:0})
  for(const t of S.tickets)g(t.holder).t+=+t.price||0;
  for(const v of S.visits)if(v.mode==='bus')for(const id of v.tix){const t=tk(id);if(t)g(t.holder).b+=busPer(t)*2}
  return [...P.values()]}
-function renderCost(){const C=costs();if(!C.length){$('#cost').innerHTML='<div class="empty">チケットを登録すると、人ごとの費用と割り勘がここに出ます</div>';return}
- const T=C.reduce((a,c)=>({t:a.t+c.t,b:a.b+c.b}),{t:0,b:0}),all=T.t+T.b;if(!splitN)splitN=C.length;
- $('#cost').innerHTML=`<div class="scroll"><table class="cost"><thead><tr><th>名前</th><th>チケット</th><th>バス</th><th>合計</th></tr></thead><tbody>${C.map(c=>`<tr><td>${esc(c.n)}</td><td>${yen(c.t)}</td><td>${yen(c.b)}</td><td>${yen(c.t+c.b)}</td></tr>`).join('')}</tbody><tfoot><tr><td>全体</td><td>${yen(T.t)}</td><td>${yen(T.b)}</td><td>${yen(all)}</td></tr></tfoot></table></div>
+function renderCost(){const C=costs(),PF=S.visits.reduce((a,v)=>a+(parkFee(v)||0),0);if(!C.length){$('#cost').innerHTML='<div class="empty">チケットを登録すると、人ごとの費用と割り勘がここに出ます</div>';return}
+ const T=C.reduce((a,c)=>({t:a.t+c.t,b:a.b+c.b}),{t:0,b:0}),all=T.t+T.b+PF;if(!splitN)splitN=C.length;
+ $('#cost').innerHTML=`<div class="scroll"><table class="cost"><thead><tr><th>名前</th><th>チケット</th><th>バス</th><th>合計</th></tr></thead><tbody>${C.map(c=>`<tr><td>${esc(c.n)}</td><td>${yen(c.t)}</td><td>${yen(c.b)}</td><td>${yen(c.t+c.b)}</td></tr>`).join('')}${PF?`<tr><td>駐車場</td><td></td><td></td><td>${yen(PF)}</td></tr>`:''}</tbody><tfoot><tr><td>全体</td><td>${yen(T.t)}</td><td>${yen(T.b)}</td><td>${yen(all)}</td></tr></tfoot></table></div>
  <div class="split"><div><b style="display:block">均等に割り勘</b><span class="qty"><button type="button" id="sp-m" aria-label="人数を減らす" ${splitN<=1?'disabled':''}>−</button><output>${splitN}</output><button type="button" id="sp-p" aria-label="人数を増やす">+</button></span> 人で割ると</div><div style="text-align:right"><b class="en">${yen(Math.ceil(all/splitN))}</b><span class="muted" style="display:block">1人あたり（1円単位で切り上げ）</span></div></div>
- <p class="muted" style="margin:10px 0 0">バス代は「シャトルバスを使う」日の往復分です。3歳以下は無料。駐車場代は含みません。</p>`;
+ <p class="muted" style="margin:10px 0 0">バス代は交通手段を「シャトルバス」にした日の往復分です。3歳以下は無料。駐車場代は全体の合計に入れています。</p>`;
  $('#sp-m').onclick=()=>{splitN=Math.max(1,splitN-1);renderCost()};$('#sp-p').onclick=()=>{splitN=Math.min(30,splitN+1);renderCost()}}
 
 /* ---------- 記録を画像にする ---------- */
@@ -971,6 +1000,15 @@ function exModal(id){const v=vk(id);if(!v)return;const sel=new Set((v.ex||[]).ma
  modal('見たい展示',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${v.date?wd(v.date):''}）の来場</p><p class="muted" style="margin:0 0 6px">公式の展示・施設一覧（2026年11月27日時点・暫定）から選べます。予約が必要な展示は「やること」に加わります。予約の受付方法は公式サイトで後日発表されます。</p>
  ${EXG.map(([g,L])=>`<p class="grp">${g}</p>${L.map(([n,m])=>`<label class="cb exrow"><input type="checkbox" class="ex-c" value="${esc(n)}" ${sel.has(n)?'checked':''}><span class="exn">${esc(n)}</span><span class="bd ${m==='n'?'b-n':m==='r'?'b-ng':'b-ok'}">${EXM[m]}</span></label>`).join('')}`).join('')}`,`<button class="pill" data-close>キャンセル</button>${BTN('ex-ok','保存')}`);
  $('#ex-ok').onclick=()=>{snap();const old=new Map((v.ex||[]).map(e=>[e.n,e]));v.ex=[...sh.querySelectorAll('.ex-c:checked')].map(c=>old.get(c.value)||{n:c.value,st:'want',time:''});save();render();close();toast('見たい展示を保存しました',true)}}
+
+/* ---------- overlay scrollbar ---------- */
+{const b=$('#vsb'),de=document.documentElement;let t=0,drag=null;
+ const upd=()=>{const vh=innerHeight,sh=de.scrollHeight;if(sh<=vh+1){b.style.display='none';return}b.style.display='';const h=Math.max(36,vh*vh/sh),y=(vh-h)*scrollY/(sh-vh);b.style.height=h+'px';b.style.transform=`translateY(${y}px)`};
+ const show=()=>{upd();b.classList.add('on');clearTimeout(t);t=setTimeout(()=>b.classList.remove('on'),900)};
+ addEventListener('scroll',show,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(document.body);
+ b.addEventListener('pointerdown',e=>{drag={y:e.clientY,s:scrollY};b.classList.add('drag');b.setPointerCapture(e.pointerId);e.preventDefault()});
+ b.addEventListener('pointermove',e=>{if(!drag)return;const vh=innerHeight,sh=de.scrollHeight,h=b.offsetHeight;scrollTo(0,drag.s+(e.clientY-drag.y)*(sh-vh)/(vh-h))});
+ const end=()=>{drag=null;b.classList.remove('drag')};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);upd()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
