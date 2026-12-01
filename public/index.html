@@ -479,7 +479,7 @@ footer textarea{margin-top:8px}
    <div class="cols" style="margin-top:32px">
     <div class="card"><h3 style="color:var(--blue);font-size:20px;margin-bottom:8px">データの保存と共有</h3>
      <p style="margin:0 0 8px">入力した内容は自動で保存されるので、保存ボタンはありません。</p>
-     <ul class="rules"><li>ふだんは、このスマホ（ブラウザ）の中に保存されます。</li><li>画面右上の「共有」で合言葉を作ると、計画を<b>このスマホの中で暗号化してから</b>サーバーに保存します。合言葉を知っている家族・友だちと一緒に見て編集でき、スマホを替えても合言葉を入れれば元に戻せます。合言葉がなければ、サーバーの管理者でも中身は読めません。</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。120日間だれも開かなかった共有データも削除されます（各端末の記録は残ります）。思い出は「記録を画像にする」で残しておけます。</li></ul>
+     <ul class="rules"><li>ふだんは、このスマホ（ブラウザ）の中に保存されます。</li><li>画面右上の「共有」で合言葉を作ると、計画を<b>このスマホの中で暗号化してから</b>サーバーに保存します。合言葉を知っている家族・友だちと一緒に見て編集でき、スマホを替えても合言葉を入れれば元に戻せます。合言葉がなければ、運営者でも中身は読めません。</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。120日間だれも開かなかった共有データも削除されます（各端末の記録は残ります）。思い出は「記録を画像にする」で残しておけます。</li></ul>
      <div class="row" style="margin-top:12px"><button class="pill" data-share><svg class="i"><use href="#i-users"/></svg>共有の設定</button><button class="pill pl" data-record><svg class="i"><use href="#i-image"/></svg>記録を画像にする</button></div>
 
     </div>
@@ -491,7 +491,7 @@ footer textarea{margin-top:8px}
  </section>
 </main>
 
-<footer><div class="wrap"><nav class="flinks"><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a></nav><p>このツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、このツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
+<footer><div class="wrap"><nav class="flinks"><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a></nav><p>本ツールは個人の来場準備を記録する非公式ツールで、GREEN×EXPO協会とは関係ありません。購入・予約は公式サイトで行われ、本ツールから公式システムへ情報は送信されません。価格・ルールは2026年12月時点の公表情報です。</p></div></footer>
 
 <div id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="vsb" aria-hidden="true"></div>
@@ -674,7 +674,7 @@ function drawMap(){const W=mapEl.clientWidth,H=mapEl.clientHeight;if(!W)return;c
  mapEl.innerHTML=h}
 const mro=new ResizeObserver(drawMap);mro.observe(mapEl);
 
-function renderPark(){$('#pktb').innerHTML=PK.map(x=>`<tr><td class="g">${x.n.replace('（','<br><small class="ps">').replace('）','</small>')}</td><td class="r">${x.p[0]==null?'—':x.p[0].toLocaleString('ja-JP')}</td><td class="r">${x.p[1].toLocaleString('ja-JP')}</td></tr>`).join('');
+function renderPark(){$('#pktb').innerHTML=PK.map(x=>`<tr><td class="g">${x.k==='pr'?'パーク＆ライド<br><small class="ps">駐車場</small>':x.n.replace('（','<br><small class="ps">').replace('）','</small>')}</td><td class="r">${x.p[0]==null?'—':x.p[0].toLocaleString('ja-JP')}</td><td class="r">${x.p[1].toLocaleString('ja-JP')}</td></tr>`).join('');
  const L=sorted().filter(v=>v.mode==='car');
  $('#plist').innerHTML=L.length?L.map(v=>{const ok=v.park.status==='booked',fee=parkFee(v);return `<div class="card"><div class="row"><span style="font-size:22px;font-weight:900;color:var(--blue)" class="en">${md(v.date)}</span><span class="${wcls(v.date)}" style="font-weight:900">${wd(v.date)}</span><span class="muted">${holiday(v.date)?'土休日':'平日'}</span><b class="en" style="margin-left:auto">${fee==null?'利用不可':yen(fee)}</b></div>
  <div class="leg" style="margin-top:10px"><h4>${ic('car','width:16px;height:16px')}${esc(pk(v).n)}<span class="bd ${ok?'b-ok':'b-ng'}" style="margin-left:auto">${ok?'予約済み':'未予約'}</span></h4><div class="muted">${v.park.no?'予約番号 '+esc(v.park.no):'予約番号なし'}</div>
@@ -841,9 +841,7 @@ function runTasks(L,start){let i=start||0;if(!L.length)return;
    save();render();i++;draw()}};
  draw()}
 
-/* ---------- 共有（合言葉・エンドツーエンド暗号化） ----------
- 合言葉 = 部屋ID（8文字）＋ 鍵（12文字）。サーバーに送るのは部屋IDと暗号文だけで、鍵はこのブラウザの外に出ない。
- 中身は 鍵 → PBKDF2(SHA-256, 20万回) → AES-GCM(256bit) で暗号化する。 */
+/* ---------- 共有 ---------- */
 const API='/api/plan',ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let share=null;try{share=JSON.parse(localStorage.getItem('gx27share')||'null');if(share&&!share.sec)share=null}catch(e){}
 let shadow=new Map(),pushT=0,syncState='',lastSync=0,pushing=false,again=false,keyCache=null;
@@ -891,7 +889,7 @@ function shareUI(){$('#shareLbl').innerHTML=share?'共有中<i class="shdot"></i
 
 function openShare(){
  if(!share){modal('家族・友だちと共有',`<p style="margin:6px 0 10px">合言葉を作ると、この計画を<b>暗号化して</b>サーバーに保存し、合言葉を知っている人と一緒に見て・編集できます。スマホを替えたりデータが消えたりしても、合言葉を入れれば元に戻せます。</p>
-  <ul class="rules muted" style="font-size:14px"><li>中身はこのスマホの中で暗号化してから送ります。合言葉がなければ、サーバーの管理者でも読めません</li><li>合言葉をなくすと誰にも復元できません。家族・友だち以外には教えないでください</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。また、<b>120日間</b>だれも開かなかった共有データも削除されます</li></ul>
+  <ul class="rules muted" style="font-size:14px"><li>中身はこのスマホの中で暗号化してから送ります。合言葉がなければ、運営者でも読めません</li><li>合言葉をなくすと誰にも復元できません。家族・友だち以外には教えないでください</li><li>共有データは<b>2027年12月31日</b>にすべて自動で削除されます。また、<b>120日間</b>だれも開かなかった共有データも削除されます</li></ul>
   <div style="margin-top:14px"><button class="cta" id="sh-new">合言葉を作って共有をはじめる${AR('users')}</button></div>
   <div class="or">合言葉をもらった人</div>
   <p style="margin:4px 0 0;text-align:center"><b>共有リンクを開くだけ</b>で参加できます</p>
