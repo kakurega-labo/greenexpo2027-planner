@@ -361,12 +361,12 @@ footer textarea{margin-top:8px}
 </svg>
 
 <header class="top"><div class="wrap bar">
- <a class="brand" href="#home"><span class="en">GREEN×EXPO 2027</span><b>予約手帳</b></a>
+ <a class="brand" href="/" data-home><span class="en">GREEN×EXPO 2027</span><b>予約手帳</b></a>
  
  <button class="pill pl" id="shareBtn" style="min-height:40px;font-size:14px"><svg class="i" style="width:18px;height:18px"><use href="#i-users"/></svg><span id="shareLbl">共有</span></button>
 </div></header>
 <nav class="tabs" id="tabs"><div class="wrap">
- <a href="#home"><svg class="i"><use href="#i-home"/></svg>ホーム<span class="n" id="nb"></span></a>
+ <a href="/" data-home><svg class="i"><use href="#i-home"/></svg>ホーム<span class="n" id="nb"></span></a>
  <a href="#tickets"><svg class="i"><use href="#i-ticket"/></svg>チケット</a>
  <a href="#visits"><svg class="i"><use href="#i-cal"/></svg>来場日時</a>
  <a href="#bus"><svg class="i"><use href="#i-bus"/></svg>交通</a>
@@ -967,7 +967,7 @@ function renderToday(){const L=sorted().filter(x=>x.date);const v=L.find(x=>x.da
  <div class="card" style="margin-top:16px"><ul class="tl">${rows.map(r=>`<li class="${r.big?'big':''}"><span class="t ${r.t?'':'na'}">${r.t?esc(r.t):'時刻未定'}</span><div><b>${esc(r.b)}</b>${r.s?`<span class="muted">${esc(r.s)}</span>`:''}</div></li>`).join('')}</ul></div>
  <div class="card" style="margin-top:16px"><h3 style="color:var(--blue);font-size:18px;margin-bottom:6px">入場する人</h3>${ppl.map(t=>`<div class="calrow"><div class="row" style="flex-wrap:nowrap">${av(t)}<b>${esc(t.holder)}</b><span class="muted">${esc(tName(t))}</span></div>${t.tid?tidBtn(t.id,t.tid):'<span class="muted">ID未登録</span>'}</div>`).join('')}${v.kids?`<p class="muted" style="margin:8px 0 0">3歳以下 ${v.kids}名（チケット不要）</p>`:''}</div>
  ${(v.ex||[]).length?`<div class="card" style="margin-top:16px"><h3 style="color:var(--blue);font-size:18px;margin-bottom:6px">見たい展示</h3>${v.ex.map(e=>{const [c,l]=exStat(e);return `<div class="calrow"><b style="font-size:15px">${esc(e.n)}</b><span class="bd ${c}">${esc(l)}</span></div>`}).join('')}</div>`:''}
- <div class="row" style="justify-content:center;margin-top:16px"><a class="pill" href="#home">${ic('home')}ホームへ</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
+ <div class="row" style="justify-content:center;margin-top:16px"><a class="pill" href="/" data-home>${ic('home')}ホームへ</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
 
 /* ---------- お知らせ ---------- */
 function renderNotice(){let h='';const tv=S.visits.find(v=>v.date===today);
@@ -1064,12 +1064,14 @@ $('#cal').addEventListener('keydown',e=>{if(e.target!==$('#cal'))return;if(e.key
 
 /* ---------- routing ---------- */
 const VIEWS=['home','tickets','visits','bus','guide','today'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',(a.hasAttribute('data-home')?'home':a.getAttribute('href').slice(1))===v));
  if(v==='bus')drawMap();if(v==='visits'){const nx=sorted().find(x=>x.date>=today);setMon(nx?+nx.date.slice(5,7):3,false)}}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-home]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(location.hash)history.pushState(null,'',location.pathname+location.search);route();scrollTo({top:0})});
+addEventListener('popstate',()=>route());
 addEventListener('hashchange',()=>{route();const y=$('header.top').offsetHeight;if(scrollY>y)scrollTo({top:y})});
 shadowInit();render();route();
 $('#shareBtn').onclick=openShare;$('#calAll').onclick=()=>{const L=sorted().filter(v=>v.date);if(!L.length){toast('来場日がまだありません');return}downloadICS(L,'expo2027-all')};
-{const h=location.hash;if(h.startsWith('#plan-')){const c=normCode(h.slice(6));history.replaceState(null,'',location.pathname+location.search+'#home');route();if(!share||fullCode()!==c)joinCode(c)}}
+{const h=location.hash;if(h.startsWith('#plan-')){const c=normCode(h.slice(6));history.replaceState(null,'',location.pathname+location.search);route();if(!share||fullCode()!==c)joinCode(c)}}
 if(share)pull();shareUI();
 {let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#install').hidden=false});$('#install').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#install').hidden=true}}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('/sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
