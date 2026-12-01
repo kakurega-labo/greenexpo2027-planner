@@ -1,6 +1,6 @@
 {
-  "name": "GREEN×EXPO 2027 予約手帳",
-  "short_name": "予約手帳",
+  "name": "GREEN×EXPO 2027 予約手帳（非公式）",
+  "short_name": "GREX予約手帳",
   "description": "GREEN×EXPO 2027 のチケット・来場日時・シャトルバスの予約状況をまとめて管理する非公式ツール",
   "lang": "ja",
   "start_url": "/",

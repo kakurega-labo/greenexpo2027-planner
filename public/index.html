@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EXPO2027 予約手帳</title>
+<title>GREEN×EXPO 2027 予約手帳（非公式）</title>
 <meta name="description" content="GREEN×EXPO 2027（横浜・上瀬谷）の入場チケット・来場日時予約・シャトルバス予約を、家族や友だちとまとめて管理できる非公式ツール。やることを順に案内し、カレンダー追加・当日モード・割り勘・見たい展示の管理にも対応。">
 <link rel="canonical" href="https://greenexpo2027-planner.pages.dev/">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0b5cc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="予約手帳">
+<meta name="apple-mobile-web-app-title" content="GREX予約手帳">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -102,6 +102,8 @@ main section[hidden]{display:none}
 .pill.pl{border-color:transparent;background:var(--pale)}
 .pill.gh{border-color:transparent;background:transparent;color:var(--mut)}
 .pill.ic{width:44px;padding:0}
+.pill.del{border-color:var(--pinkF);color:var(--pink)}
+.cta.dang{background:var(--pinkF)}
 .cta:disabled{background:#c3cad4;color:#fff;cursor:not-allowed;transform:none}.cta:disabled .ar{border-color:rgba(255,255,255,.7)}
 .pill:disabled{background:#eef1f5;border-color:#d8dee6;color:#9aa4b1;cursor:not-allowed;transform:none}
 .ptable{font-size:14px;table-layout:fixed;min-width:300px}.ptable th{padding:8px 6px}.ptable td{padding:7px 8px}.ptable td.g{font-size:13px;line-height:1.4}.ptable td.dsc{font-size:12px;line-height:1.5}.ptable td,.ptable th{padding:7px 5px}.ptable td.r{font-size:14px}.ptable td.ct{white-space:nowrap;text-align:center}.ptable th.r{text-align:right}.ps{display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px}
@@ -235,6 +237,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .seg label{position:relative}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--pale);color:var(--blue);font:700 15px Montserrat,"Noto Sans JP";cursor:pointer}
+.seg.tm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.seg.tm span{width:100%;justify-content:center;padding:0}
+#ov,.sheet{overscroll-behavior:contain}
 .seg input:checked+span{background:var(--blueF);color:#fff}
 .seg input:focus-visible+span{outline:3px solid #f5a623}
 #ov{position:fixed;inset:0;background:rgba(4,28,70,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
@@ -579,7 +583,7 @@ function fare(v){let a=0,c=0,da=0,dc=0;for(const id of v.tix){const t=tk(id);if(
 function tasks(){const L=[];
  for(const t of S.tickets){
   if(t.src===1){}else if(!t.tid)L.push({k:'tid',ref:t.id,t:'チケットIDを登録',s:`${t.holder}・${tName(t)}`,url:OFF.ticket});
-  else if(!t.linked)L.push({k:'link',ref:t.id,t:'チケットを追加登録',s:`${t.holder}・ID ${t.tid}`,url:OFF.ticket});
+  else if(!t.linked)L.push({k:'link',ref:t.id,t:'マイチケットに登録',s:`${t.holder}・ID ${t.tid}`,url:OFF.ticket});
   if(TT[t.type].max===1&&!S.visits.some(v=>v.tix.includes(t.id)))L.push({k:'pick',ref:t.id,t:'来場日時を予約',s:`${t.holder}の${tName(t)}は来場日が未定`,url:OFF.ticket});}
  for(const v of sorted()){
   if(v.status!=='booked')L.push({k:'book',ref:v.id,t:'来場日時予約を確定',s:`${md(v.date)}（${v.date?wd(v.date):''}）${v.slot}〜・${v.tix.length}名`,url:OFF.ticket});
@@ -595,7 +599,7 @@ function steps(v){const tOk=v.tix.length&&v.tix.every(id=>{const t=tk(id);return
  const f=s.find(x=>!x.ok&&!x.na);if(f)f.now=1;return s}
 const trackHTML=v=>`<div class="track" style="grid-template-columns:repeat(${v.mode==='bus'?4:v.mode==='car'?3:2},minmax(0,1fr))">${steps(v).map(s=>`<div class="st ${s.ok?'ok':s.na?'na':''} ${s.now?'now':''}"><span class="c">${ic(s.ok?'check':s.ic,'width:17px;height:17px')}</span>${esc(s.n)}</div>`).join('')}</div>`;
 function progress(){let tot=0,ok=0;for(const t of S.tickets){tot+=2;ok+=(t.tid?1:0)+(t.tid&&t.linked?1:0)}for(const v of S.visits){tot++;ok+=v.status==='booked'?1:0;if(v.mode==='car'){tot++;ok+=v.park.status==='booked'?1:0}if(v.mode==='bus'){tot+=2;ok+=(v.out.status==='booked')+(v.back.status==='booked')}}return{tot,ok}}
-const SHORT=t=>({park:'駐車場を予約',ex:'展示を予約',tid:'IDを登録',link:'追加登録する',pick:'日時を予約',book:'日時を確定する',bus:t.d==='out'?'往路バスを予約':'復路バスを予約'})[t.k];
+const SHORT=t=>({park:'駐車場を予約',ex:'展示を予約',tid:'IDを登録',link:'マイチケットに登録',pick:'日時を予約',book:'日時を確定する',bus:t.d==='out'?'往路バスを予約':'復路バスを予約'})[t.k];
 const exChips=v=>(v.ex||[]).length?`<div class="chips">${v.ex.map(e=>{const [c,l]=exStat(e);return `<span class="chip" style="padding-left:10px">${ic('flower','width:16px;height:16px;color:var(--green)')}${esc(e.n)}<span class="bd ${c}" style="padding:0 8px">${esc(l)}</span></span>`}).join('')}</div>`:'';
 const people=v=>v.tix.map(id=>{const t=tk(id);return t?`<span class="chip">${av(t)}${esc(t.holder)}<span class="muted">${esc(tName(t))}</span></span>`:''}).join('')+(v.kids?`<span class="chip" style="padding-left:12px">3歳以下 ${v.kids}名<span class="muted">チケット不要</span></span>`:'');
 
@@ -626,15 +630,15 @@ function journeyHTML(v,full){const vt=vTasks(v),f=fare(v);
  ${full&&v.status==='booked'&&v.changes>=3?`<div class="note">日時の変更は3回使い切りました。この日時に来られなかった場合も、来場日当日の予約枠に空きがあれば当日入場予約ができます。</div>`:''}
  ${full&&v.note?`<p class="muted" style="margin:0 0 8px">${esc(v.note)}</p>`:''}
  ${full?warns(v,v.id).filter(x=>!x.includes('未登録')).map(x=>`<div class="warn">${ic('alert','width:16px;height:16px;vertical-align:-3px')} ${esc(x)}</div>`).join(''):''}
- <div class="row" style="margin-top:6px">${vt.length?`<button class="cta sm" data-runv="${v.id}">${esc(SHORT(vt[0]))}${AR()}</button>`:''}<button class="pill" data-ev="${v.id}">${ic('edit')}編集</button><button class="pill pl" data-exv="${v.id}">${ic('flower')}見たい展示</button>${full&&v.date?`<button class="pill pl ic" data-cal="${v.id}" aria-label="カレンダーに追加">${ic('bell')}</button>`:''}${full?`<button class="pill gh ic" data-dv="${v.id}" aria-label="削除">${ic('trash')}</button>`:''}</div></div></div>`}
+ <div class="row" style="margin-top:6px">${vt.length?`<button class="cta sm" data-runv="${v.id}">${esc(SHORT(vt[0]))}${AR()}</button>`:''}<button class="pill" data-ev="${v.id}">${ic('edit')}編集</button><button class="pill pl" data-exv="${v.id}">${ic('flower')}見たい展示</button>${full&&v.date?`<button class="pill pl ic" data-cal="${v.id}" aria-label="カレンダーに追加">${ic('bell')}</button>`:''}${full?`<button class="pill del" data-dv="${v.id}">${ic('trash')}削除</button>`:''}</div></div></div>`}
 
 function renderTickets(){const t=S.tickets,sum=t.reduce((a,x)=>a+(+x.price||0),0);
- $('#tsum').textContent=t.length?`${t.length}枚・合計 ${yen(sum)}。券種・チケットID・アカウントへの追加登録をまとめて管理します。`:'まだチケットがありません';
+ $('#tsum').textContent='券種・チケットID・公式サイトのマイチケットへの登録状況をまとめて管理します。';
  $('#stubs').innerHTML=t.map(x=>{const T=TT[x.type],vs=S.visits.filter(v=>v.tix.includes(x.id));return `<div class="svc tk"><div class="l">
  <div class="nm">${av(x)}${esc(x.holder)}</div><div class="muted">${esc(T.n)}・${CATS[x.cat]}・${yen(x.price)}</div>
- ${x.src===1?`<div class="row"><span class="bd b-ok">${ic('check','width:14px;height:14px')}コンビニ発券・来場日時予約付き</span></div><div class="row">`:`<div class="tid">${x.tid?tidBtn(x.id,x.tid):'<span class="bd b-ng">チケットID 未登録</span>'}${x.tid&&!idOk(x.tid)?' <span class="bd b-ng">10桁か確認</span>':''}</div>
- <div class="row">${x.linked?`<span class="bd b-ok">${ic('check','width:14px;height:14px')}追加登録済み</span>`:'<span class="bd b-ng">未登録</span>'}`}<span class="muted">${vs.length?'来場 '+vs.map(v=>md(v.date)).join('・'):'来場予定なし'}</span></div>
- <div class="acts">${x.src!==1&&(!x.tid||!x.linked)?`<button class="cta sm" data-runt="${x.id}">${x.tid?'追加登録':'IDを登録'}${AR()}</button>`:''}<button class="pill" data-et="${x.id}" style="min-height:40px">${ic('edit')}編集</button><button class="pill gh ic" data-dt="${x.id}" aria-label="削除">${ic('trash')}</button></div></div>
+ ${x.src===1?`<div class="row"><span class="bd b-ok">${ic('check','width:14px;height:14px')}コンビニ発券</span><span class="muted">来場日時の予約付き</span></div><div class="row">`:`<div class="tid">${x.tid?tidBtn(x.id,x.tid):'<span class="bd b-ng">チケットID 未登録</span>'}${x.tid&&!idOk(x.tid)?' <span class="bd b-ng">10桁か確認</span>':''}</div>
+ <div class="row">${x.linked?`<span class="bd b-ok">${ic('check','width:14px;height:14px')}マイチケット登録済み</span>`:'<span class="bd b-ng">マイチケット未登録</span>'}`}<span class="muted">${vs.length?'来場 '+vs.map(v=>md(v.date)).join('・'):'来場予定なし'}</span></div>
+ <div class="acts">${x.src!==1&&(!x.tid||!x.linked)?`<button class="cta sm" data-runt="${x.id}">${x.tid?'マイチケットに登録':'IDを登録'}${AR()}</button>`:''}<button class="pill" data-et="${x.id}" style="min-height:40px">${ic('edit')}編集</button><button class="pill del" data-dt="${x.id}" style="min-height:40px">${ic('trash')}削除</button></div></div>
  <div class="stubr st-${x.type}">${x.type==='day'||x.type==='dayreg'?'<svg class="art" viewBox="0 0 120 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H54C42 11 24 18 0 24Z" fill="url(#gG)"/><path d="M120 0H98C107 8 113 12 120 14Z" fill="url(#gO)"/><path d="M120 146C104 152 92 160 88 170H120Z" fill="url(#gP)" opacity=".9"/></svg>':'<svg class="art" viewBox="0 0 120 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 154C34 144 72 160 120 140V170H0Z" fill="#fff" opacity=".22"/><path d="M76 0C88 12 104 18 120 18V0Z" fill="#fff" opacity=".2"/></svg>'}<span class="sten">${T.en}</span><span class="stjp">${T.jp.replace(/[0-9]/g,d=>String.fromCharCode(d.charCodeAt(0)+0xFEE0))}</span><span class="stcat">${CATS[x.cat]}${T.tag?'・'+T.tag:''}</span></div></div>`}).join('')+`<button class="addcard" id="addt">${ic('plus','width:30px;height:30px')}手持ちのチケットを登録<span class="muted">他の販売店・紙チケットなど</span></button>`;
  $('#ptb').innerHTML=priceTable()}
 
@@ -670,12 +674,15 @@ function render(){renderHome();renderTickets();renderCal();renderBus();renderGui
 
 /* ---------- modal ---------- */
 const ov=$('#ov'),sh=$('#sheet');let lastFocus=null;
-function modal(title,body,foot){lastFocus=document.activeElement;sh.innerHTML=`<div class="sh"><h3>${title}</h3><button class="pill gh ic" data-close aria-label="閉じる">${ic('x')}</button></div>${body}<div class="mfoot">${foot}</div>`;ov.classList.add('on');sh.scrollTop=0;sh.setAttribute('tabindex','-1');setTimeout(()=>sh.focus({preventScroll:true}),30)}
-function close(){ov.classList.remove('on');sh.innerHTML='';lastFocus?.focus?.()}
+function modal(title,body,foot){lastFocus=document.activeElement;sh.innerHTML=`<div class="sh"><h3>${title}</h3><button class="pill gh ic" data-close aria-label="閉じる">${ic('x')}</button></div>${body}<div class="mfoot">${foot}</div>`;ov.classList.add('on');lockScroll();sh.scrollTop=0;sh.setAttribute('tabindex','-1');setTimeout(()=>sh.focus({preventScroll:true}),30)}
+let lockY=null;
+function lockScroll(){if(lockY!==null)return;lockY=scrollY;const b=document.body.style;b.position='fixed';b.top=`-${lockY}px`;b.left='0';b.right='0';b.width='100%'}
+function unlockScroll(){if(lockY===null)return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';const y=lockY;lockY=null;document.documentElement.style.scrollBehavior='auto';scrollTo(0,y);document.documentElement.style.scrollBehavior=''}
+function close(){ov.classList.remove('on');sh.innerHTML='';unlockScroll();lastFocus?.focus?.()}
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 const opt=(arr,sel)=>arr.map((a,i)=>`<option value="${i}" ${+sel===i?'selected':''}>${esc(a)}</option>`).join('');
-const seg=(name,arr,sel)=>`<div class="seg">${arr.map(a=>`<label><input type="radio" name="${name}" value="${a}" ${a===sel?'checked':''}><span>${a}</span></label>`).join('')}</div>`;
+const seg=(name,arr,sel)=>`<div class="seg${arr===SLOTS?' tm':''}">${arr.map(a=>`<label><input type="radio" name="${name}" value="${a}" ${a===sel?'checked':''}><span>${a}</span></label>`).join('')}</div>`;
 function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').hidden=!undo;$('#toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
 $('#tundo').onclick=()=>{if(undoSnap){S=undoSnap;undoSnap=null;save();render()}$('#toast').classList.remove('on')};
 const snap=()=>{undoSnap=JSON.parse(JSON.stringify(S))};
@@ -687,7 +694,7 @@ function editTicket(id){const t=id?tk(id):{holder:'',cat:0,type:today<=PRE_END?'
  <label class="f">区分</label><div class="seg">${CATS.map((c,i)=>`<label><input type="radio" name="cat" value="${i}" ${t.cat===i?'checked':''}><span>${c}<small style="font-size:12px;opacity:.75;margin-left:4px">${CATN[i]}</small></span></label>`).join('')}</div>
  <p style="margin:10px 0 0;font-weight:700">価格 <span class="en" id="f-p" style="color:var(--blue);font-size:20px"></span></p><label class="f" for="f-s">購入先</label><select id="f-s">${opt(SRC,t.src)}</select>
  <label class="f" for="f-id">チケットID（10桁）</label><input id="f-id" value="${esc(t.tid)}" inputmode="numeric" placeholder="購入完了メール・書面に記載" autocomplete="off"><p class="muted" id="f-iw" style="margin:4px 0 0"></p>
- <label class="cb"><input type="checkbox" id="f-l" ${t.linked?'checked':''}>公式サイトのマイチケットに追加登録済み</label>`,`<button class="pill" data-close>キャンセル</button>${BTN('f-ok','保存')}`);
+ <label class="cb"><input type="checkbox" id="f-l" ${t.linked?'checked':''}>公式サイトのマイチケットに登録済み</label>`,`<button class="pill" data-close>キャンセル</button>${BTN('f-ok','保存')}`);
  const ty=()=>sh.querySelector('[name=ty]:checked').value,ca=()=>+sh.querySelector('[name=cat]:checked').value;
  const sync=()=>{const T=TT[ty()];$('#f-d').textContent=`${T.sale}販売・${T.d}`;const v=$('#f-id').value.trim();$('#f-iw').textContent=v&&!idOk(v)?'チケットIDは10桁の数字です。もう一度確認してください':''};
  const auto=()=>{$('#f-p').textContent=yen(TT[ty()].p[ca()]);sync()};
@@ -1010,6 +1017,8 @@ function exModal(id){const v=vk(id);if(!v)return;const sel=new Set((v.ex||[]).ma
  b.addEventListener('pointermove',e=>{if(!drag)return;const vh=innerHeight,sh=de.scrollHeight,h=b.offsetHeight;scrollTo(0,drag.s+(e.clientY-drag.y)*(sh-vh)/(vh-h))});
  const end=()=>{drag=null;b.classList.remove('drag')};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);upd()}
 
+function confirmDel(title,body,go){modal(title,`<p style="margin:8px 0 0">${body}</p>`,`<button class="pill" data-close>キャンセル</button><button class="cta sm dang" id="del-ok">削除する${AR('trash')}</button>`);$('#del-ok').onclick=()=>{close();go()}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.et)editTicket(d.et);
@@ -1028,8 +1037,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if('share' in d)openShare();
  if(d.day){const v=S.visits.find(x=>x.date===d.day);v?editVisit(v.id):editVisit(null,d.day)}
  if(b.id==='addt')editTicket();
- if(d.dt){snap();S.tickets=S.tickets.filter(t=>t.id!==d.dt);S.visits.forEach(v=>v.tix=v.tix.filter(x=>x!==d.dt));save();render();toast('チケットを削除しました',true)}
- if(d.dv){snap();S.visits=S.visits.filter(v=>v.id!==d.dv);save();render();toast('来場日を削除しました',true)}});
+ if(d.dt){const t=tk(d.dt),id=d.dt;if(t)confirmDel('チケットを削除しますか？',`${esc(t.holder)}さんの${esc(tName(t))}（${CATS[t.cat]}）を削除します。来場日の「一緒に入場する人」からも外れます。${share?'<br>共有している人の画面からも消えます。':''}`,()=>{snap();S.tickets=S.tickets.filter(x=>x.id!==id);S.visits.forEach(v=>v.tix=v.tix.filter(x=>x!==id));save();render();toast('チケットを削除しました',true)})}
+ if(d.dv){const v=vk(d.dv),id=d.dv;if(v)confirmDel('来場日を削除しますか？',`${md(v.date)}（${v.date?wd(v.date):''}）${esc(v.slot)}〜の来場日と、そのシャトルバス・駐車場・見たい展示の記録を削除します。公式サイトの予約は取り消されないので、必要なら公式サイトでキャンセルしてください。${share?'<br>共有している人の画面からも消えます。':''}`,()=>{snap();S.visits=S.visits.filter(x=>x.id!==id);save();render();toast('来場日を削除しました',true)})}});
 $('#buy').onclick=buy;$('#runall').onclick=()=>runTasks(tasks(),0);
 $('#cprev').onclick=()=>calGo(-1);$('#cnext').onclick=()=>calGo(1);
 $('#cal').addEventListener('keydown',e=>{if(e.target!==$('#cal'))return;if(e.key==='ArrowRight')calGo(1);if(e.key==='ArrowLeft')calGo(-1)});
