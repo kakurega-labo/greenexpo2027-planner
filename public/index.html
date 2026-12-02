@@ -281,6 +281,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue
 .split b.en{font-size:26px;color:var(--blue)}
 .recimg{width:100%;border-radius:18px;display:block;box-shadow:0 0 0 1.5px var(--line)}
 .exrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}.exn{font-weight:700;font-size:15px;line-height:1.4}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px auto 0;max-width:460px}
+.calh{font-weight:900;margin:18px 0 2px}.calh:first-of-type{margin-top:12px}
+.calev{margin-top:10px}.calev b{font-size:15px}.calev .cta{margin-top:6px}.calev:first-of-type .cta{margin-top:0}
 .calrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .calrow:first-of-type{border-top:0}
 footer{background:var(--band);color:#fff;padding:28px 0 36px;font-size:13px}
@@ -335,6 +338,7 @@ footer textarea{margin-top:8px}
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.2L19 11M4.5 11h15a1 1 0 0 1 1 1v4.5h-17V12a1 1 0 0 1 1-1zM6 16.5V19M18 16.5V19"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
@@ -625,7 +629,7 @@ function renderHome(){const n=dd(today,START),L=tasks();
  <div class="main"><div class="dte"><b>${md(v.date)}</b><span class="${wcls(v.date)}">${wd(v.date)}曜日</span></div><div><div style="font-size:20px;font-weight:900"><span class="en">${esc(v.slot)}</span> から入場</div><div class="muted">${v.mode==='bus'?`シャトルバス・${esc(ST[v.out.st])}から`:v.mode==='car'?`車・${esc(pk(v).n)}`:'公共交通など'}</div></div></div>
  <div class="chips">${people(v)}</div><div class="perf"></div>${trackHTML(v)}
  ${vt.length?`<button class="cta" data-runv="${v.id}">次へ：${esc(SHORT(vt[0]))}${AR()}</button>`:`<div class="note" style="text-align:center;font-weight:700">${ic('check','width:18px;height:18px;vertical-align:-4px')} この日の準備はすべて完了</div>`}
- <div class="row" style="justify-content:center;margin-top:12px"><a class="pill pl" href="#today">${ic('qr')}当日モード</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
+ <div class="eq"><a class="pill pl" href="#today">${ic('qr')}当日モード</a><button class="pill pl" data-cal="${v.id}">${ic('bell')}カレンダーに追加</button></div>`}
  $('#tasksub').textContent=L.length?`残り${L.length}件。タップすると手続きの画面が開きます`:S.tickets.length||S.visits.length?'すべて完了しています':'まだ何も登録されていません';
  $('#runall').hidden=!L.length;
  const D={tid:'ticket',link:'ticket',pick:'cal',book:'cal',bus:'bus'};
@@ -716,7 +720,7 @@ function editTicket(id){const t=id?tk(id):{holder:'',cat:0,type:today<=PRE_END?'
  const fv=()=>{$('#f-ok').disabled=!$('#f-h').value.trim()};$('#f-h').addEventListener('input',fv);fv();
  $('#f-ok').onclick=()=>{const h=$('#f-h').value.trim();if(!h){$('#f-h').focus();return}snap();
   const n={holder:h,type:ty(),cat:ca(),price:TT[ty()].p[ca()],src:+$('#f-s').value,tid:$('#f-id').value.trim(),linked:$('#f-l').checked};
-  if(id)Object.assign(t,n);else S.tickets.push({id:uid(),...n});save();render();close();toast(id?'チケットを更新しました':'チケットを登録しました',true)}}
+  const live=id?tk(id):null;if(live)Object.assign(live,n);else S.tickets.push(id?{...JSON.parse(JSON.stringify(t)),...n}:{id:uid(),...n});save();render();close();toast(id?'チケットを更新しました':'チケットを登録しました',true)}}
 
 function editVisit(id,preDate){const v=id?vk(id):{date:preDate||'',slot:'09:30',tix:[],kids:0,status:'plan',changes:0,mode:'none',out:leg(),back:leg(),note:''};
  modal(id?'来場日を編集':'来場日を追加',`<label class="f">来場日（会期 3/19〜9/26）</label>${dateHTML('v-d',v.date)}
@@ -737,14 +741,14 @@ function editVisit(id,preDate){const v=id?vk(id):{date:preDate||'',slot:'09:30',
  $('#v-ok').onclick=()=>{const c=cur();if($('#v-ok').disabled||!c.date)return;snap();
   let ch=+$('#v-c').value;if(id&&v.status==='booked'&&(c.date!==v.date||c.slot!==v.slot)&&ch===v.changes)ch=Math.min(3,ch+1);
   const n={...c,kids:+$('#v-k').value,status:sh.querySelector('[name=vst]:checked').value,mode:sh.querySelector('[name=vm]:checked').value,park:{...(v.park||park()),k:$('#v-pt').value},changes:ch,note:$('#v-n').value.trim()};
-  if(id)Object.assign(v,n);else S.visits.push({id:uid(),out:leg(),back:leg(),...n});save();render();close();toast(id?'来場日を更新しました':'来場日を追加しました',true)}}
+  const live=id?vk(id):null;if(live)Object.assign(live,n);else S.visits.push(id?{...JSON.parse(JSON.stringify(v)),...n}:{id:uid(),out:leg(),back:leg(),...n});save();render();close();toast(id?'来場日を更新しました':'来場日を追加しました',true)}}
 
 function editLeg(vid,d){const v=vk(vid),l=v[d];
  modal(`${md(v.date)} ${d==='out'?'往路（駅→会場）':'復路（会場→駅）'}`,`<label class="f">${d==='out'?'乗車駅':'降車駅'}</label><div class="seg">${ST.map((s,i)=>`<label><input type="radio" name="bst" value="${i}" ${l.st===i?'checked':''}><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${STC[i]};margin-right:6px"></i>${s}</span></label>`).join('')}</div>
  <div class="f2"><div><label class="f" for="b-t">出発時刻</label><input type="time" id="b-t" value="${esc(l.time)}"></div><div><label class="f" for="b-n">予約番号</label><input id="b-n" value="${esc(l.no)}" autocomplete="off"></div></div>
  <label class="cb"><input type="checkbox" id="b-x" ${l.status==='booked'?'checked':''}>バス予約サイトで予約済み</label>
  ${d==='out'?`<div class="note">入場予約は ${esc(v.slot)} から。到着が入場時間より早すぎない便を選ぶと待ち時間が減ります。</div>`:''}`,`<a class="pill" href="${OFF.bus}" target="_blank" rel="noopener">予約サイト${ic('ext','width:16px;height:16px')}</a>${BTN('b-ok','保存')}`);
- $('#b-ok').onclick=()=>{snap();Object.assign(l,{st:+sh.querySelector('[name=bst]:checked').value,time:$('#b-t').value,status:$('#b-x').checked?'booked':'plan',no:$('#b-n').value.trim()});if(d==='out'&&v.back.status!=='booked'&&!v.back.no)v.back.st=l.st;save();render();close();toast('シャトルバスを更新しました',true)}}
+ $('#b-ok').onclick=()=>{const lv=vk(vid);if(!lv){close();toast('この来場日は削除されたため保存できません');return}const ll=lv[d];snap();Object.assign(ll,{st:+sh.querySelector('[name=bst]:checked').value,time:$('#b-t').value,status:$('#b-x').checked?'booked':'plan',no:$('#b-n').value.trim()});if(d==='out'&&lv.back.status!=='booked'&&!lv.back.no)lv.back.st=ll.st;save();render();close();toast('シャトルバスを更新しました',true)}}
 
 function priceTable(){const rows=[['day','前売'],['dayreg','会期中'],['night','会期中'],['season','前売・会期中'],['summer','前売・会期中'],['special','前売・会期中']];
  return `<div class="scroll"><table class="ptable"><colgroup><col style="width:25%"><col style="width:37%"><col style="width:14%"><col style="width:24%"></colgroup><thead><tr><th>券種</th><th>内容</th><th>区分</th><th class="r">価格</th></tr></thead><tbody>${rows.map(([k,s])=>CATS.map((c,i)=>`<tr>${i===0?`<td class="g" rowspan="3">${TT[k].jp}<small class="ps">${TT[k].tag?TT[k].tag+'・':''}${s}</small></td><td rowspan="3" class="dsc">${TT[k].d}</td>`:''}<td class="ct">${c}</td><td class="r">${TT[k].p[i].toLocaleString('ja-JP')}</td></tr>`).join('')).join('')}</tbody></table></div>`}
@@ -868,7 +872,7 @@ function setShare(x){share=x;try{x?localStorage.setItem('gx27share',JSON.stringi
 async function tokenOf(sec){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gx27-auth:'+sec));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function api(method,path,body,sec){const h={'content-type':'application/json'};if(sec)h['x-plan-token']=await tokenOf(sec);const r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});let j={};try{j=await r.json()}catch(e){}return{status:r.status,j}}
 function setSync(st){syncState=st;if(st==='ok')lastSync=Date.now();shareUI()}
-function adopt(data,ver){S=merge(S,data);shadowInit();setShare({...share,ver});localSave();render();route()}
+function adopt(data,ver){undoSnap=null;$('#tundo').hidden=true;S=merge(S,data);shadowInit();setShare({...share,ver});localSave();render();route()}
 async function push(){if(!share)return;if(pushing){again=true;return}pushing=true;setSync('busy');
  try{const put=async()=>api('PUT','/'+share.id,{data:await enc(payload(),share.id,share.sec),ver:share.ver},share.sec);let {status,j}=await put();
   if(status===409){adopt(await dec(j.data,share.id,share.sec),j.ver);({status,j}=await put())}
@@ -899,10 +903,12 @@ function openShare(){
   $('#sh-new').onclick=createShare;$('#sh-join').onclick=()=>joinCode(normCode($('#sh-code').value));const jv=()=>{$('#sh-join').disabled=normCode($('#sh-code').value).length!==20};$('#sh-code').oninput=jv;jv();return}
  const url=shareURL(),msg=`GREEN×EXPO 2027 の来場計画を共有します。\n合言葉：${fmtCode(fullCode())}\n${url}`;
  modal('共有中',`<p class="muted" style="margin:6px 0 0">この合言葉を共有したい相手に送ってください</p><div class="code">${fmtCode(fullCode())}</div>
-  <div class="row" style="justify-content:center"><button class="pill" id="sh-copy">${ic('copy')}リンクをコピー</button><a class="pill pl" href="https://line.me/R/msg/text/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINEで送る</a></div>
+  <div class="row" style="justify-content:center"><button class="pill" id="sh-copy">${ic('copy')}リンクをコピー</button><button class="pill pl" id="sh-send">${ic('share')}共有する</button></div>
   <p style="text-align:center;margin:14px 0 0;font-weight:700"><span id="syncline">${esc(syncText())}</span> <button class="pill gh ic" id="sh-sync" aria-label="今すぐ同期">${ic('sync')}</button></p>
   <ul class="rules muted" style="font-size:14px;margin-top:10px"><li>中身は暗号化して保存しています。合言葉がないと誰にも読めません</li><li>誰かが編集すると、ほかの人の画面にも自動で反映されます</li><li>共有データは2027年12月31日、または120日間だれも開かなかったときに自動で削除されます（この端末の記録は残ります）</li></ul>`,`<button class="pill gh" id="sh-leave">共有をやめる</button><button class="pill" data-close>閉じる</button>`);
- $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('合言葉とリンクをコピーしました')}catch(e){toast('コピーできませんでした')}};
+ $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('リンクをコピーしました')}catch(e){toast('コピーできませんでした')}};
+ $('#sh-send').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'GREEN×EXPO 2027 来場計画',text:msg})}catch(e){if(e&&e.name!=='AbortError')toast('共有できませんでした')}return}
+  try{await navigator.clipboard.writeText(msg);toast('このブラウザには共有画面がないため、メッセージをコピーしました')}catch(e){toast('共有できませんでした')}};
  $('#sh-sync').onclick=()=>{push()};
  $('#sh-leave').onclick=leaveShare}
 function leaveShare(){modal('共有をやめる',`<p style="margin:6px 0 4px">どちらにしますか？どちらの場合も、この端末の記録はそのまま残ります。</p>
@@ -915,7 +921,7 @@ async function createShare(){const b=$('#sh-new');if(!S.tickets.length&&!S.visit
   const {status,j}=await api('POST','',{data:await enc(payload(),'',sec)},sec);
   if(status!==201){toast(status===410?'共有の受け付けは終了しました':'共有を始められませんでした');b.disabled=false;return}
   setShare({id:j.id,sec,ver:j.ver});setSync('ok');localSave();openShare()}
- catch(e){toast(e&&e.message==='nosubtle'?'このブラウザでは暗号化が使えません（https のサイトで開いてください）':'共有サーバーにつながりません（公開したサイトで使えます）')}b.disabled=false}
+ catch(e){toast(e&&e.message==='nosubtle'?'このブラウザでは共有に必要な暗号化が使えません。別のブラウザでお試しください':'共有サーバーにつながりません。通信環境を確認して、もう一度お試しください')}b.disabled=false}
 async function joinCode(c){if(c.length!==20){toast('合言葉は20文字です');return}const id=c.slice(0,8),sec=c.slice(8);
  let res;try{res=await api('GET','/'+id,null,sec)}catch(e){toast('共有サーバーにつながりません');return}
  if(res.status===404){toast('合言葉が正しくないか、計画が見つかりません');return}if(res.status===410){toast('共有の期間は終了しました');return}if(res.status!==200){toast('読み込めませんでした');return}
@@ -943,10 +949,11 @@ function downloadFile(name,content,type){try{const u=URL.createObjectURL(content
 const downloadICS=(list,name)=>{if(downloadFile(`${name}.ics`,ics(list),'text/calendar'))toast('カレンダーのファイルを作りました。開くと追加できます')};
 const gcal=e=>`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.t)}&dates=${utc(JST(e.d,e.s))}/${utc(JST(e.d,e.e))}&details=${encodeURIComponent(e.desc)}&location=${encodeURIComponent(e.loc)}&ctz=Asia/Tokyo`;
 function calModal(id){const v=vk(id);if(!v||!v.date)return;const E=visitEvents(v);
- modal('カレンダーに追加',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${wd(v.date)}）の来場</p><p class="muted" style="margin:0 0 10px">来場日と、時刻を入れたシャトルバスを登録します。前日（バスは30分前）に通知されます。</p>
- <button class="cta" id="c-ics">iPhone・その他のカレンダー${AR('bell')}</button>
- <p style="font-weight:900;margin:18px 0 4px">Googleカレンダーに1件ずつ追加</p>
- ${E.map(e=>`<div class="calrow"><div><b style="font-size:15px">${esc(e.t)}</b><div class="muted en">${esc(e.s)}–${esc(e.e)}</div></div><a class="pill pl" href="${gcal(e)}" target="_blank" rel="noopener">追加</a></div>`).join('')}
+ modal('カレンダーに追加',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${wd(v.date)}）の来場</p><p class="muted" style="margin:0">来場日と、時刻を入れたシャトルバスを登録します。前日（バスは30分前）に通知されます。</p>
+ <p class="calh">iPhone・その他のカレンダーに追加</p><p class="muted" style="margin:0 0 8px">iPhoneのカレンダーやOutlookなど、Google以外のカレンダー用です。来場日とバスをまとめて登録します</p>
+ <button class="cta" id="c-ics">追加する${AR('bell')}</button>
+ <p class="calh">Googleカレンダーに追加</p><p class="muted" style="margin:0 0 8px">予定を1件ずつ登録します</p>
+ ${E.map(e=>`<div class="calev">${E.length>1?`<b>${esc(e.t)}</b><div class="muted en">${esc(e.s)}–${esc(e.e)}</div>`:''}<a class="cta" href="${gcal(e)}" target="_blank" rel="noopener">追加する${AR('ext')}</a></div>`).join('')}
  ${v.mode==='bus'&&(!v.out.time||!v.back.time)?'<p class="muted">バスの時刻を入れると、バスも登録できます。</p>':''}`,`<button class="pill" data-close>閉じる</button>`);
  $('#c-ics').onclick=()=>downloadICS([v],`expo2027-${v.date}`)}
 
@@ -1023,7 +1030,7 @@ async function recordModal(){modal('記録を画像にする','<div class="empty
 function exModal(id){const v=vk(id);if(!v)return;const sel=new Set((v.ex||[]).map(e=>e.n));
  modal('見たい展示',`<p style="margin:4px 0 2px;font-weight:900">${md(v.date)}（${v.date?wd(v.date):''}）の来場</p><p class="muted" style="margin:0 0 6px">公式の展示・施設一覧（2026年11月27日時点・暫定）から選べます。予約が必要な展示は「やること」に加わります。予約の受付方法は公式サイトで後日発表されます。</p>
  ${EXG.map(([g,L])=>`<p class="grp">${g}</p>${L.map(([n,m])=>`<label class="cb exrow"><input type="checkbox" class="ex-c" value="${esc(n)}" ${sel.has(n)?'checked':''}><span class="exn">${esc(n)}</span><span class="bd ${m==='n'?'b-n':m==='r'?'b-ng':'b-ok'}">${EXM[m]}</span></label>`).join('')}`).join('')}`,`<button class="pill" data-close>キャンセル</button>${BTN('ex-ok','保存')}`);
- $('#ex-ok').onclick=()=>{snap();const old=new Map((v.ex||[]).map(e=>[e.n,e]));v.ex=[...sh.querySelectorAll('.ex-c:checked')].map(c=>old.get(c.value)||{n:c.value,st:'want',time:''});save();render();close();toast('見たい展示を保存しました',true)}}
+ $('#ex-ok').onclick=()=>{const lv=vk(id);if(!lv){close();toast('この来場日は削除されたため保存できません');return}snap();const old=new Map((lv.ex||[]).map(e=>[e.n,e]));lv.ex=[...sh.querySelectorAll('.ex-c:checked')].map(c=>old.get(c.value)||{n:c.value,st:'want',time:''});save();render();close();toast('見たい展示を保存しました',true)}}
 
 /* ---------- overlay scrollbar ---------- */
 {const b=$('#vsb'),de=document.documentElement;let t=0,drag=null;
