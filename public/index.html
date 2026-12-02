@@ -879,7 +879,7 @@ async function push(){if(!share)return;if(pushing){again=true;return}pushing=tru
   if(status===200){setShare({...share,ver:j.ver});setSync('ok')}else if(status===410)expiredShare();else setSync(status===404?'gone':'err')}
  catch(e){setSync(e&&e.name==='OperationError'?'key':'off')}
  pushing=false;if(again){again=false;push()}}
-async function pull(){if(!share||pushing)return;
+async function pull(){if(!share||pushing||syncState==='gone')return;
  try{const {status,j}=await api('GET','/'+share.id,null,share.sec);
   if(status===200){if(j.ver!==share.ver){const remote=await dec(j.data,share.id,share.sec);adopt(remote,j.ver);const rs=JSON.stringify({tickets:remote.tickets,visits:remote.visits,del:remote.del||{}});if(JSON.stringify(payload())!==rs)push();else setSync('ok')}else setSync('ok')}
   else if(status===410)expiredShare();else setSync(status===404?'gone':'err')}
@@ -919,12 +919,12 @@ function leaveShare(){modal('共有をやめる',`<p style="margin:6px 0 4px">�
 async function createShare(){const b=$('#sh-new');if(!S.tickets.length&&!S.visits.length)return;b.disabled=true;
  try{if(!crypto.subtle)throw new Error('nosubtle');stamp();const sec=randSec(12);
   const {status,j}=await api('POST','',{data:await enc(payload(),'',sec)},sec);
-  if(status!==201){toast(status===410?'共有の受け付けは終了しました':'共有を始められませんでした');b.disabled=false;return}
+  if(status!==201){toast(status===410?'共有の受け付けは終了しました':status===429?'短い時間に共有を作りすぎています。しばらくしてからやり直してください':'共有を始められませんでした');b.disabled=false;return}
   setShare({id:j.id,sec,ver:j.ver});setSync('ok');localSave();openShare()}
  catch(e){toast(e&&e.message==='nosubtle'?'このブラウザでは共有に必要な暗号化が使えません。別のブラウザでお試しください':'共有サーバーにつながりません。通信環境を確認して、もう一度お試しください')}b.disabled=false}
 async function joinCode(c){if(c.length!==20){toast('合言葉は20文字です');return}const id=c.slice(0,8),sec=c.slice(8);
  let res;try{res=await api('GET','/'+id,null,sec)}catch(e){toast('共有サーバーにつながりません');return}
- if(res.status===404){toast('合言葉が正しくないか、計画が見つかりません');return}if(res.status===410){toast('共有の期間は終了しました');return}if(res.status!==200){toast('読み込めませんでした');return}
+ if(res.status===404){toast('合言葉が正しくないか、計画が見つかりません');return}if(res.status===410){toast('共有の期間は終了しました');return}if(res.status===429){toast('アクセスが多すぎます。しばらくしてからやり直してください');return}if(res.status!==200){toast('読み込めませんでした');return}
  let data;try{data=await dec(res.j.data,id,sec)}catch(e){toast('合言葉が正しくありません');return}
  const ver=res.j.ver,finish=mode=>{snap();S=mode==='merge'?merge(S,data):fix(JSON.parse(JSON.stringify(data)));shadowInit();setShare({id,sec,ver});localSave();render();route();setSync('ok');if(mode==='merge')push();close();toast('共有の計画に参加しました',true)};
  if(!S.tickets.length&&!S.visits.length)return finish('replace');

@@ -13,6 +13,50 @@ const TOUCH_MS = 3 * 24 * 60 * 60 * 1000; // 開いたときの「最終利用�
 
 export async function sweep(env, now = Date.now()) {
   try { await env.DB.prepare('DELETE FROM plans WHERE updated < ?1').bind(now - IDLE_MS).run(); } catch (e) {}
+  try { await env.DB.prepare('DELETE FROM rate_limits WHERE exp < ?1').bind(now).run(); } catch (e) {} // 回数の記録の掃除
+}
+
+// ---- 連打の防止（同じ通信元 = IP ごとの回数制限）----
+// *.pages.dev では Cloudflare の WAF レート制限ルールも Rate Limiting バインディングも使えないため、
+// 既に使っている D1 に回数を数えて制限します。IP は生のまま保存せず、ハッシュにして保存します。
+// 数字を変えるときは、ここだけ直してください（period は秒）。
+export const LIMITS = {
+  create: { limit: 10, period: 3600 }, // 共有の新規作成：1時間に10回まで
+  write:  { limit: 120, period: 60 },  // 更新・削除：1分に120回まで
+  fail:   { limit: 30, period: 600 },  // 合言葉の間違い（見つからない）：10分に30回まで。超えたらしばらく全部止める
+};
+async function ipKey(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gx27-rl:' + ip));
+  return Array.from(new Uint8Array(d).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+}
+const bucketOf = (now, period) => Math.floor(now / (period * 1000));
+export function tooMany(scope, now = Date.now()) {
+  const { period } = LIMITS[scope];
+  const retry = Math.max(1, Math.ceil(((bucketOf(now, period) + 1) * period * 1000 - now) / 1000));
+  return new Response(JSON.stringify({ error: 'rate_limited', message: 'アクセスが多すぎます。しばらくしてからやり直してください', retry }), {
+    status: 429,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(retry) },
+  });
+}
+// 1回数えて、上限を超えていたら true（読み取り＋書き込み1回）
+export async function hit(env, request, scope, now = Date.now()) {
+  try {
+    const { limit, period } = LIMITS[scope], b = bucketOf(now, period);
+    const k = `${scope}:${await ipKey(request)}:${b}`;
+    const r = await env.DB.prepare('INSERT INTO rate_limits (k, n, exp) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n')
+      .bind(k, (b + 1) * period * 1000 + 60000).first();
+    return !!r && r.n > limit;
+  } catch (e) { return false; } // 記録用のテーブルがない・DBの不調のときは、制限せずに通す（共有を止めない）
+}
+// 数えずに、すでに上限を超えているかだけを見る（読み取りのみ）
+export async function blocked(env, request, scope, now = Date.now()) {
+  try {
+    const { limit, period } = LIMITS[scope];
+    const k = `${scope}:${await ipKey(request)}:${bucketOf(now, period)}`;
+    const r = await env.DB.prepare('SELECT n FROM rate_limits WHERE k = ?1').bind(k).first();
+    return !!r && r.n > limit;
+  } catch (e) { return false; }
 }
 export async function touch(env, id, updated, now = Date.now()) {
   if (now - updated < TOUCH_MS) return;
